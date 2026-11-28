@@ -1,0 +1,1167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE MudletPackage>
+<MudletPackage version="1.001">
+    <TriggerPackage>
+		<TriggerGroup isActive="yes" isFolder="yes" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+			<name>GoVia</name>
+			<script></script>
+			<triggerType>0</triggerType>
+			<conditonLineDelta>0</conditonLineDelta>
+			<mStayOpen>0</mStayOpen>
+			<mCommand></mCommand>
+			<packageName>GoVia</packageName>
+			<mFgColor>#ff0000</mFgColor>
+			<mBgColor>#ffff00</mBgColor>
+			<mSoundFile></mSoundFile>
+			<colorTriggerFgColor>#000000</colorTriggerFgColor>
+			<colorTriggerBgColor>#000000</colorTriggerBgColor>
+			<regexCodeList />
+			<regexCodePropertyList />
+			<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+				<name>Cart in room</name>
+				<script>CartPush.onCartText()</script>
+				<triggerType>0</triggerType>
+				<conditonLineDelta>0</conditonLineDelta>
+				<mStayOpen>0</mStayOpen>
+				<mCommand></mCommand>
+				<packageName></packageName>
+				<mFgColor>#ff0000</mFgColor>
+				<mBgColor>#ffff00</mBgColor>
+				<mSoundFile></mSoundFile>
+				<colorTriggerFgColor>#000000</colorTriggerFgColor>
+				<colorTriggerBgColor>#000000</colorTriggerBgColor>
+				<regexCodeList>
+					<string>large cart rests</string>
+					<string>^cart rests here, stacked</string>
+					<string>^rests here, stacked</string>
+				</regexCodeList>
+				<regexCodePropertyList>
+					<integer>1</integer>
+					<integer>1</integer>
+					<integer>1</integer>
+				</regexCodePropertyList>
+			</Trigger>
+			<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+				<name>Cart arrives</name>
+				<script>CartPush.queueBanner()</script>
+				<triggerType>0</triggerType>
+				<conditonLineDelta>0</conditonLineDelta>
+				<mStayOpen>0</mStayOpen>
+				<mCommand></mCommand>
+				<packageName></packageName>
+				<mFgColor>#ff0000</mFgColor>
+				<mBgColor>#ffff00</mBgColor>
+				<mSoundFile></mSoundFile>
+				<colorTriggerFgColor>#000000</colorTriggerFgColor>
+				<colorTriggerBgColor>#000000</colorTriggerBgColor>
+				<regexCodeList>
+					<string>^A caravan rumbles into view\.$</string>
+				</regexCodeList>
+				<regexCodePropertyList>
+					<integer>1</integer>
+				</regexCodePropertyList>
+			</Trigger>
+			<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+				<name>Push started</name>
+				<script>CartPush.onPushStart(matches[2], false)</script>
+				<triggerType>0</triggerType>
+				<conditonLineDelta>0</conditonLineDelta>
+				<mStayOpen>0</mStayOpen>
+				<mCommand></mCommand>
+				<packageName></packageName>
+				<mFgColor>#ff0000</mFgColor>
+				<mBgColor>#ffff00</mBgColor>
+				<mSoundFile></mSoundFile>
+				<colorTriggerFgColor>#000000</colorTriggerFgColor>
+				<colorTriggerBgColor>#000000</colorTriggerBgColor>
+				<regexCodeList>
+					<string>^You begin to push the caravan (\S+)\.$</string>
+				</regexCodeList>
+				<regexCodePropertyList>
+					<integer>1</integer>
+				</regexCodePropertyList>
+			</Trigger>
+			<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+				<name>Enemy push started</name>
+				<script>CartPush.onPushStart(matches[2], true)</script>
+				<triggerType>0</triggerType>
+				<conditonLineDelta>0</conditonLineDelta>
+				<mStayOpen>0</mStayOpen>
+				<mCommand></mCommand>
+				<packageName></packageName>
+				<mFgColor>#ff0000</mFgColor>
+				<mBgColor>#ffff00</mBgColor>
+				<mSoundFile></mSoundFile>
+				<colorTriggerFgColor>#000000</colorTriggerFgColor>
+				<colorTriggerBgColor>#000000</colorTriggerBgColor>
+				<regexCodeList>
+					<string>^You begin heaving against the caravan, pushing it off its course to the (\S+)\.$</string>
+				</regexCodeList>
+				<regexCodePropertyList>
+					<integer>1</integer>
+				</regexCodePropertyList>
+			</Trigger>
+			<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+				<name>Push succeeded</name>
+				<script>CartPush.onPushed(matches[2])</script>
+				<triggerType>0</triggerType>
+				<conditonLineDelta>0</conditonLineDelta>
+				<mStayOpen>0</mStayOpen>
+				<mCommand></mCommand>
+				<packageName></packageName>
+				<mFgColor>#ff0000</mFgColor>
+				<mBgColor>#ffff00</mBgColor>
+				<mSoundFile></mSoundFile>
+				<colorTriggerFgColor>#000000</colorTriggerFgColor>
+				<colorTriggerBgColor>#000000</colorTriggerBgColor>
+				<regexCodeList>
+					<string>^You push the caravan (\S+)\.$</string>
+				</regexCodeList>
+				<regexCodePropertyList>
+					<integer>1</integer>
+				</regexCodePropertyList>
+			</Trigger>
+			<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+				<name>Lost grip</name>
+				<script>CartPush.onGripLost()</script>
+				<triggerType>0</triggerType>
+				<conditonLineDelta>0</conditonLineDelta>
+				<mStayOpen>0</mStayOpen>
+				<mCommand></mCommand>
+				<packageName></packageName>
+				<mFgColor>#ff0000</mFgColor>
+				<mBgColor>#ffff00</mBgColor>
+				<mSoundFile></mSoundFile>
+				<colorTriggerFgColor>#000000</colorTriggerFgColor>
+				<colorTriggerBgColor>#000000</colorTriggerBgColor>
+				<regexCodeList>
+					<string>^You lose your grip on the caravan\.$</string>
+				</regexCodeList>
+				<regexCodePropertyList>
+					<integer>1</integer>
+				</regexCodePropertyList>
+			</Trigger>
+			<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+				<name>Cart moved off</name>
+				<script>CartPush.onRumbleOff(matches[2])</script>
+				<triggerType>0</triggerType>
+				<conditonLineDelta>0</conditonLineDelta>
+				<mStayOpen>0</mStayOpen>
+				<mCommand></mCommand>
+				<packageName></packageName>
+				<mFgColor>#ff0000</mFgColor>
+				<mBgColor>#ffff00</mBgColor>
+				<mSoundFile></mSoundFile>
+				<colorTriggerFgColor>#000000</colorTriggerFgColor>
+				<colorTriggerBgColor>#000000</colorTriggerBgColor>
+				<regexCodeList>
+					<string>^The caravan rumbles off to the (\S+)\.$</string>
+				</regexCodeList>
+				<regexCodePropertyList>
+					<integer>1</integer>
+				</regexCodePropertyList>
+			</Trigger>
+			<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+				<name>No cart here</name>
+				<script>CartPush.onNoCaravan()</script>
+				<triggerType>0</triggerType>
+				<conditonLineDelta>0</conditonLineDelta>
+				<mStayOpen>0</mStayOpen>
+				<mCommand></mCommand>
+				<packageName></packageName>
+				<mFgColor>#ff0000</mFgColor>
+				<mBgColor>#ffff00</mBgColor>
+				<mSoundFile></mSoundFile>
+				<colorTriggerFgColor>#000000</colorTriggerFgColor>
+				<colorTriggerBgColor>#000000</colorTriggerBgColor>
+				<regexCodeList>
+					<string>^There is no caravan here to push\.$</string>
+				</regexCodeList>
+				<regexCodePropertyList>
+					<integer>1</integer>
+				</regexCodePropertyList>
+			</Trigger>
+			<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+				<name>Someone else pushing</name>
+				<script>CartPush.onOtherPush(matches[2], matches[3])</script>
+				<triggerType>0</triggerType>
+				<conditonLineDelta>0</conditonLineDelta>
+				<mStayOpen>0</mStayOpen>
+				<mCommand></mCommand>
+				<packageName></packageName>
+				<mFgColor>#ff0000</mFgColor>
+				<mBgColor>#ffff00</mBgColor>
+				<mSoundFile></mSoundFile>
+				<colorTriggerFgColor>#000000</colorTriggerFgColor>
+				<colorTriggerBgColor>#000000</colorTriggerBgColor>
+				<regexCodeList>
+					<string>^(.+?) begins heaving against the caravan, pushing it off its course to the (\S+)\.$</string>
+				</regexCodeList>
+				<regexCodePropertyList>
+					<integer>1</integer>
+				</regexCodePropertyList>
+			</Trigger>
+		</TriggerGroup>
+    </TriggerPackage>
+    <AliasPackage>
+		<AliasGroup isActive="yes" isFolder="yes">
+			<name>GoVia</name>
+			<script></script>
+			<command></command>
+			<packageName>GoVia</packageName>
+			<regex></regex>
+			<Alias isActive="yes" isFolder="no">
+				<name>govia</name>
+				<script>goVia(matches[2], matches[3], matches[4])</script>
+				<command></command>
+				<packageName></packageName>
+				<regex>^govia(?: (.+?) (\d+)(?: (gallop|dash|sprint|runaway|glide))?)?$</regex>
+			</Alias>
+			<Alias isActive="yes" isFolder="no">
+				<name>cpush</name>
+				<script>CartPush.push(matches[2])</script>
+				<command></command>
+				<packageName></packageName>
+				<regex>^cpush(?: (.+))?$</regex>
+			</Alias>
+			<Alias isActive="yes" isFolder="no">
+				<name>cart</name>
+				<script>CartPush.where()</script>
+				<command></command>
+				<packageName></packageName>
+				<regex>^cart$</regex>
+			</Alias>
+			<Alias isActive="yes" isFolder="no">
+				<name>cflash</name>
+				<script>CartPush.flash(matches[2])</script>
+				<command></command>
+				<packageName></packageName>
+				<regex>^cflash(?: (\w+))?$</regex>
+			</Alias>
+		</AliasGroup>
+    </AliasPackage>
+    <ScriptPackage>
+		<ScriptGroup isActive="yes" isFolder="yes">
+			<name>GoVia</name>
+			<packageName>GoVia</packageName>
+			<script></script>
+			<eventHandlerList />
+			<Script isActive="yes" isFolder="no">
+				<name>GoVia</name>
+				<packageName></packageName>
+				<script>-- goVia -- walk to a room, choosing which exit you leave the current room by.
+-- Needs the Mudlet Mapper package (mmp).
+--
+--   goVia(&quot;s&quot;, 1234)            leave south, then the shortest way from there
+--   goVia(&quot;worm warp&quot;, 1234)    special exits work too, by their command
+--   goVia(&quot;s&quot;, 1234, &quot;dash&quot;)    optional dash type, same as goto
+--   goViaRoute(&quot;s&quot;, 1234)       no walking: returns {dirs = {...}, path = {...}} or nil
+--
+-- Alias regex:  ^govia(?: (.+?) (\d+)(?: (gallop|dash|sprint|runaway|glide))?)?$
+-- Alias script: goVia(matches[2], matches[3], matches[4])
+--
+-- CartPush -- spot carts, push them towards a destination, keep the party told.
+--
+--   cpush           next step: the locked route if there is one, otherwise the shortest way
+--   cpush s         lock a new route that leaves south, and push the first step
+--   cpush off       drop the locked route
+--   cpush to 1234   set and save the destination
+--   cpush options   clickable announcement and highlight toggles
+--   cart            last known cart location, with map, walk and report buttons
+--   cflash ashtan   flash the likely route from the cart to an enemy city for 2s
+--
+-- Alias regex:  ^cpush(?: (.+))?$
+-- Alias script: CartPush.push(matches[2])
+-- Triggers: install GoVia.xml; pasting this script alone leaves out the cart triggers.
+
+local exitNumbers = {
+  north = 1, northeast = 2, northwest = 3, east = 4, west = 5, south = 6,
+  southeast = 7, southwest = 8, up = 9, down = 10, [&quot;in&quot;] = 11, out = 12,
+}
+local shortNames = {
+  n = &quot;north&quot;, ne = &quot;northeast&quot;, nw = &quot;northwest&quot;, e = &quot;east&quot;, w = &quot;west&quot;, s = &quot;south&quot;,
+  se = &quot;southeast&quot;, sw = &quot;southwest&quot;, u = &quot;up&quot;, d = &quot;down&quot;,
+}
+
+local function listExits(from)
+  local list = {}
+  for name, dest in pairs(getRoomExits(from) or {}) do
+    local num = exitNumbers[name]
+    if num then
+      list[#list + 1] = {name = name, dest = tonumber(dest), num = num, locked = hasExitLock(from, num)}
+    end
+  end
+  local function addSpecial(dest, command)
+    list[#list + 1] = {name = command, dest = tonumber(dest), locked = hasSpecialExitLock(from, dest, command)}
+  end
+  for dest, commands in pairs(getSpecialExits(from, true) or {}) do
+    if type(commands) == &quot;table&quot; then
+      for command in pairs(commands) do addSpecial(dest, command) end
+    else
+      addSpecial(dest, commands)
+    end
+  end
+  return list
+end
+
+local function setLocks(from, exits, locked)
+  local apply = function()
+    for _, exit in ipairs(exits) do
+      if exit.num then
+        lockExit(from, exit.num, locked)
+      else
+        lockSpecialExit(from, exit.dest, exit.name, locked)
+      end
+    end
+  end
+  if mmp.localMapChanges then mmp.localMapChanges(apply) else apply() end
+end
+
+local function checkArgs(exit, room)
+  if not (mmp and mmp.getPath and mmp.clearpathcache and mmp.speedWalk and doSpeedWalk) then
+    cecho(&quot;&lt;red&gt;goVia needs the Mudlet Mapper package.\n&quot;)
+    return nil
+  end
+  room = tonumber(room)
+  if not exit or exit == &quot;&quot; or not room then
+    mmp.echo(&quot;Usage: govia &lt;exit&gt; &lt;room id&gt; [gallop|dash|sprint|runaway|glide]&quot;)
+    return nil
+  end
+  local from = tonumber(mmp.currentroom)
+  if not from or not roomExists(from) then
+    mmp.echo(&quot;goVia: I don&apos;t know which room we&apos;re in.&quot;)
+    return nil
+  end
+  if not roomExists(room) then
+    mmp.echo(&quot;goVia: room &quot; .. room .. &quot; isn&apos;t on the map.&quot;)
+    return nil
+  end
+  return from, room
+end
+
+local function withForcedExit(from, exit, room, onFail, onRoute)
+  raiseEvent(&quot;mmp link externals&quot;)
+
+  local wanted = tostring(exit):lower()
+  wanted = shortNames[wanted] or wanted
+  local chosen, others, names = nil, {}, {}
+  for _, candidate in ipairs(listExits(from)) do
+    names[#names + 1] = candidate.name
+    if candidate.name:lower() == wanted then
+      chosen = candidate
+    elseif not candidate.locked then
+      others[#others + 1] = candidate
+    end
+  end
+
+  local result = false
+  if not chosen then
+    table.sort(names)
+    mmp.echo(&quot;goVia: no exit &apos;&quot; .. exit .. &quot;&apos; here. Exits: &quot; .. table.concat(names, &quot;, &quot;))
+  elseif chosen.locked then
+    mmp.echo(&quot;goVia: the &quot; .. chosen.name .. &quot; exit is locked on the map.&quot;)
+  else
+    setLocks(from, others, true)
+    local ok, err = pcall(function()
+      mmp.clearpathcache()
+      if not mmp.getPath(from, room) then
+        return onFail(&quot;goVia: no route to &quot; .. room .. &quot; that leaves by &quot; .. chosen.name .. &quot;.&quot;)
+      end
+      if tonumber(speedWalkPath[1]) ~= chosen.dest then
+        return onFail(&quot;goVia: the route didn&apos;t leave by &quot; .. chosen.name .. &quot;, so I&apos;m not using it.&quot;)
+      end
+      return onRoute()
+    end)
+    setLocks(from, others, false)
+    mmp.clearpathcache()
+    if ok then
+      result = err
+    else
+      mmp.echo(&quot;goVia error: &quot; .. tostring(err))
+    end
+  end
+
+  raiseEvent(&quot;mmp clear externals&quot;)
+  return result
+end
+
+local function failWalk(text)
+  mmp.echo(text)
+  mmp.speedWalkPath = {}
+  mmp.speedWalkDir = {}
+  mmp.speedWalkCounter = 0
+  raiseEvent(&quot;mmapper failed path&quot;)
+  if mmp.settings.shackle then expandAlias(&quot;wear shackle&quot;) end
+  return false
+end
+
+function goVia(exit, room, dashtype)
+  local from
+  from, room = checkArgs(exit, room)
+  if not from then return false end
+  if dashtype == &quot;&quot; then dashtype = nil end
+  if room == from then
+    mmp.echo(&quot;We&apos;re already at &quot; .. room .. &quot;!&quot;)
+    raiseEvent(&quot;mmapper arrived&quot;)
+    return true
+  end
+  return withForcedExit(from, exit, room, failWalk, function()
+    mmp.speedWalk.type = &quot;room&quot;
+    doSpeedWalk(dashtype)
+    return true
+  end)
+end
+
+function goViaRoute(exit, room)
+  local from
+  from, room = checkArgs(exit, room)
+  if not from then return nil end
+  if room == from then
+    mmp.echo(&quot;We&apos;re already at &quot; .. room .. &quot;!&quot;)
+    return nil
+  end
+  local route = withForcedExit(from, exit, room, function(text)
+    mmp.echo(text)
+    return false
+  end, function()
+    local dirs, path = {}, {}
+    for i, dir in ipairs(speedWalkDir) do dirs[i] = dir end
+    for i, id in ipairs(speedWalkPath) do path[i] = tonumber(id) end
+    return {dirs = dirs, path = path}
+  end)
+  return route or nil
+end
+
+CartPush = CartPush or {}
+CartPush.defaults = {destination = 11089, announcePushing = true, announcePushed = true, highlightRoute = true, markCart = true}
+CartPush.settings = CartPush.settings or {}
+for key, value in pairs(CartPush.defaults) do
+  if CartPush.settings[key] == nil then CartPush.settings[key] = value end
+end
+
+local cartSentence = &quot;A large cart rests here, stacked high with assorted containers secured with thick rope.&quot;
+local cartPieces = {&quot;A large cart rests&quot;, &quot;large cart rests&quot;, &quot;^cart rests here, stacked&quot;, &quot;^rests here, stacked&quot;}
+local dirLabels = {
+  north = &quot;N&quot;, northeast = &quot;NE&quot;, northwest = &quot;NW&quot;, east = &quot;E&quot;, west = &quot;W&quot;, south = &quot;S&quot;,
+  southeast = &quot;SE&quot;, southwest = &quot;SW&quot;, up = &quot;U&quot;, down = &quot;D&quot;, [&quot;in&quot;] = &quot;IN&quot;, out = &quot;OUT&quot;,
+}
+local pushWindow = 15
+local repeatWindow = 3
+
+local function settingsPath()
+  return getMudletHomeDir() .. &quot;/CartPush.settings.lua&quot;
+end
+
+local function saveSettings()
+  table.save(settingsPath(), CartPush.settings)
+end
+
+local function loadSettings()
+  if not io.exists(settingsPath()) then return end
+  local saved = {}
+  table.load(settingsPath(), saved)
+  for key in pairs(CartPush.defaults) do
+    if saved[key] ~= nil then CartPush.settings[key] = saved[key] end
+  end
+end
+loadSettings()
+
+local function say(text)
+  if mmp and mmp.echo then mmp.echo(text) else cecho(text .. &quot;\n&quot;) end
+end
+
+local function roomLabel(room)
+  local name = room and getRoomName(room)
+  if not name or name == &quot;&quot; then return room and (&quot;Unknown room (&quot; .. room .. &quot;)&quot;) or &quot;an unmapped room&quot; end
+  return string.format(&quot;%s (%d)&quot;, (name:gsub(&quot;%.$&quot;, &quot;&quot;)), room)
+end
+
+local function currentRoom()
+  return mmp and tonumber(mmp.currentroom)
+end
+
+local function exitTarget(room, dir)
+  if not room then return nil end
+  dir = shortNames[dir] or dir
+  return tonumber((getRoomExits(room) or {})[dir])
+end
+
+local function dirLabel(dir)
+  dir = shortNames[dir] or dir
+  return dirLabels[dir] or dir:upper()
+end
+
+-- Carts only move by ordinary exits: no wormholes, wings or special exits.
+-- Cheapest route wins, using the map&apos;s room and exit weights; the avoided areas cost extra.
+local avoidAreas = {&quot;pachacacha&quot;}
+local avoidPenalty = 1000
+local longToShort = {}
+for short, long in pairs(shortNames) do longToShort[long] = short end
+
+local function avoidedAreaIds()
+  local ids = {}
+  for name, id in pairs(getAreaTable and getAreaTable() or {}) do
+    local lower = tostring(name):lower()
+    for _, word in ipairs(avoidAreas) do
+      if lower:find(word, 1, true) then ids[tonumber(id)] = true end
+    end
+  end
+  return ids
+end
+
+local function heapPush(heap, cost, room)
+  local i = #heap + 1
+  heap[i] = {cost, room}
+  while i &gt; 1 do
+    local parent = math.floor(i / 2)
+    if heap[parent][1] &lt;= heap[i][1] then break end
+    heap[parent], heap[i] = heap[i], heap[parent]
+    i = parent
+  end
+end
+
+local function heapPop(heap)
+  local top, n = heap[1], #heap
+  heap[1], heap[n] = heap[n], nil
+  local i = 1
+  while true do
+    local l, r, small = i * 2, i * 2 + 1, i
+    if heap[l] and heap[l][1] &lt; heap[small][1] then small = l end
+    if heap[r] and heap[r][1] &lt; heap[small][1] then small = r end
+    if small == i then break end
+    heap[small], heap[i] = heap[i], heap[small]
+    i = small
+  end
+  return top
+end
+
+local function cartPath(from, to, opts)
+  opts = opts or {}
+  from, to = tonumber(from), tonumber(to)
+  if not (from and to) then return nil end
+  if from == to then return {dirs = {}, path = {}} end
+  local plain = not (opts.area or opts.avoid)
+  local cache = plain and CartPush.pathCache
+  if cache and cache.dest == to and cache.step[from] then
+    local dirs, path = {}, {}
+    for n = cache.step[from], #cache.dirs do
+      dirs[#dirs + 1], path[#path + 1] = cache.dirs[n], cache.path[n]
+    end
+    return {dirs = dirs, path = path}
+  end
+  local avoided = avoidedAreaIds()
+  local cost, prev, done, heap, found = {[from] = 0}, {}, {}, {{0, from}}, false
+  if opts.avoid then done[opts.avoid] = true end
+  while heap[1] do
+    local entry = heapPop(heap)
+    local room = entry[2]
+    if not done[room] then
+      done[room] = true
+      if room == to then
+        found = true
+        break
+      end
+      local exitWeights = getExitWeights and getExitWeights(room) or {}
+      for name, dest in pairs(getRoomExits(room) or {}) do
+        local num, d = exitNumbers[name], tonumber(dest)
+        if num and d and not done[d] and not hasExitLock(room, num)
+            and (d == to or not roomLocked(d) or (opts.area and getRoomArea(d) == opts.area)) then
+          local step = tonumber(exitWeights[name] or exitWeights[longToShort[name]]) or 0
+          if step &lt;= 0 then step = tonumber(getRoomWeight(d)) or 1 end
+          if step &lt; 1 then step = 1 end
+          if avoided[getRoomArea(d)] then step = step + avoidPenalty end
+          local total = entry[1] + step
+          if not cost[d] or total &lt; cost[d] then
+            cost[d], prev[d] = total, {room, name}
+            heapPush(heap, total, d)
+          end
+        end
+      end
+    end
+  end
+  if not found then return nil end
+  local dirs, path, room = {}, {}, to
+  while room ~= from do
+    table.insert(dirs, 1, prev[room][2])
+    table.insert(path, 1, room)
+    room = prev[room][1]
+  end
+  if plain then
+    local step = {[from] = 1}
+    for i, id in ipairs(path) do step[id] = i + 1 end
+    CartPush.pathCache = {dest = to, dirs = dirs, path = path, step = step}
+  end
+  return {dirs = dirs, path = path}
+end
+
+local function roomsLeft(room)
+  local route, count = CartPush.route, nil
+  local dest = route and route.dest or CartPush.settings.destination
+  if not room or not dest then return nil end
+  if room == dest then return 0 end
+  local i = route and route.step[room]
+  if i then return #route.path - i + 1 end
+  local found = cartPath(room, dest)
+  if found then count = #found.path end
+  return count
+end
+
+local function leftLabel(room)
+  local count = roomsLeft(room)
+  if not count then return &quot;&quot; end
+  return string.format(&quot; [%d %s left]&quot;, count, count == 1 and &quot;room&quot; or &quot;rooms&quot;)
+end
+
+CartPush.highlighted = CartPush.highlighted or {}
+CartPush.flashed = CartPush.flashed or {}
+
+local enemyCities = {ashtan = 436, hashan = 4482, cyrene = 6294, eleusis = 6739, targossas = 2048}
+local flashSeconds = 2
+
+local function restoreRoom(id)
+  unHighlightRoom(id)
+  local colour = (CartPush.markedRoom == id and color_table.blue) or (CartPush.highlighted[id] and color_table.yellow)
+  if colour then
+    local r, g, b = unpack(colour)
+    highlightRoom(id, r, g, b, r, g, b, 1, 255, 255)
+  end
+end
+
+local function paintMarker()
+  local known = CartPush.known
+  if not (CartPush.settings.markCart and known and not known.gone) then return end
+  local r, g, b = unpack(color_table.blue)
+  highlightRoom(known.room, r, g, b, r, g, b, 1, 255, 255)
+  CartPush.markedRoom = known.room
+end
+
+local function clearMarker()
+  local room = CartPush.markedRoom
+  CartPush.markedRoom = nil
+  if room then restoreRoom(room) end
+end
+
+local function endFlash()
+  if CartPush.flashTimer then killTimer(CartPush.flashTimer) end
+  CartPush.flashTimer = nil
+  for id in pairs(CartPush.flashed) do restoreRoom(id) end
+  CartPush.flashed = {}
+end
+
+local function setKnown(room, source, channel)
+  if not room then return end
+  clearMarker()
+  CartPush.known = {room = room, at = os.time(), source = source, channel = channel}
+  paintMarker()
+end
+
+local function markGone()
+  if not CartPush.known or CartPush.known.gone then return end
+  CartPush.known.gone = true
+  clearMarker()
+end
+
+local function clearHighlight()
+  for room in pairs(CartPush.highlighted) do unHighlightRoom(room) end
+  CartPush.highlighted = {}
+  paintMarker()
+end
+
+local function remainingRooms(room)
+  local route = CartPush.route
+  local rooms = {room}
+  if route then
+    local i = route.step[room]
+    if not i then return nil end
+    for n = i, #route.path do rooms[#rooms + 1] = route.path[n] end
+  else
+    local found = cartPath(room, CartPush.settings.destination)
+    if not found then return nil end
+    for _, id in ipairs(found.path) do rooms[#rooms + 1] = id end
+  end
+  return rooms
+end
+
+local function updateHighlight(room)
+  local dest = CartPush.route and CartPush.route.dest or CartPush.settings.destination
+  if not CartPush.settings.highlightRoute or not room or room == dest then
+    clearHighlight()
+    return
+  end
+  local rooms = remainingRooms(room)
+  if not rooms then return end
+  clearHighlight()
+  local r, g, b = unpack(color_table.yellow)
+  for _, id in ipairs(rooms) do
+    highlightRoom(id, r, g, b, r, g, b, 1, 255, 255)
+    CartPush.highlighted[id] = true
+  end
+  paintMarker()
+end
+
+local function announce(enabled, text)
+  if not enabled then return end
+  local now = os.time()
+  if text == CartPush.lastAnnounce and now - (CartPush.lastAnnounceAt or 0) &lt; repeatWindow then return end
+  CartPush.lastAnnounce, CartPush.lastAnnounceAt = text, now
+  send(&quot;pt &quot; .. text)
+end
+
+-- With Mhaldor Target Calling installed, retargets wait out an enemy push and the last one runs after.
+local function releaseTargets()
+  local hold, tc = CartPush.targetHold, TargetCalling
+  CartPush.targetHold = nil
+  if not hold then return end
+  if tc and tc.setTarget == hold.holder then tc.setTarget = hold.original end
+  if hold.pending and tc and tc.setTarget then
+    say(&quot;Push over, targeting &quot; .. hold.pending.name .. &quot;.&quot;)
+    tc.setTarget(hold.pending.name, hold.pending.byCaller)
+  end
+end
+
+local function holdTargets()
+  local tc = TargetCalling
+  if CartPush.targetHold or not (tc and type(tc.setTarget) == &quot;function&quot;) then return end
+  local hold = {original = tc.setTarget}
+  hold.holder = function(name, byCaller)
+    name = tc.name and tc.name(name) or name
+    if name == &quot;&quot; then return false end
+    if name == target then
+      hold.pending = nil
+      return false
+    end
+    hold.pending = {name = name, byCaller = byCaller}
+    say(&quot;&lt;orange&gt;Holding target &quot; .. name .. (byCaller and (&quot; (called by &quot; .. byCaller .. &quot;)&quot;) or &quot;&quot;)
+      .. &quot; until the push ends.&quot;)
+    return true
+  end
+  CartPush.targetHold = hold
+  tc.setTarget = hold.holder
+end
+
+local function resumeCuring()
+  if CartPush.curingTimer then killTimer(CartPush.curingTimer) end
+  CartPush.curingTimer = nil
+  CartPush.curingPaused = false
+  send(&quot;curing on&quot;)
+  releaseTargets()
+end
+
+local function pauseCuring()
+  if CartPush.curingTimer then killTimer(CartPush.curingTimer) end
+  CartPush.curingPaused = true
+  holdTargets()
+  send(&quot;curing off&quot;)
+  CartPush.curingTimer = tempTimer(pushWindow, function()
+    CartPush.curingTimer = nil
+    CartPush.pushing = nil
+    resumeCuring()
+    say(&quot;&lt;yellow&gt;No result from the cart push after &quot; .. pushWindow .. &quot;s, so curing is back on.&quot;)
+  end)
+end
+
+local function highlightSection(from, length)
+  selectSection(from, length)
+  fg(&quot;black&quot;)
+  bg(&quot;yellow&quot;)
+  deselect()
+  resetFormat()
+end
+
+local function commonLength(a, b)
+  local n = 0
+  while n &lt; #a and n &lt; #b and a:byte(n + 1) == b:byte(n + 1) do n = n + 1 end
+  return n
+end
+
+local function highlightRemainder(rest)
+  local length = commonLength(line, rest)
+  if length == 0 then return end
+  highlightSection(0, length)
+  rest = rest:sub(length + 2)
+  if length == #line and rest ~= &quot;&quot; then
+    tempLineTrigger(1, 1, function() highlightRemainder(rest) end)
+  end
+end
+
+local function showBanner()
+  CartPush.bannerTrigger = nil
+  local room = currentRoom()
+  CartPush.lastSeen = nil
+  setKnown(room, &quot;you&quot;)
+  moveCursorEnd(&quot;main&quot;)
+  if getCurrentLine() ~= &quot;&quot; then echo(&quot;\n&quot;) end
+  cecho(&quot;&lt;black:yellow&gt; &gt;&gt;&gt; CART HERE &lt;&lt;&lt; &lt;reset&gt; &quot;)
+  cechoLink(&quot;&lt;cyan&gt;[Report to Party]&quot;, function() CartPush.report(&quot;pt&quot;, room) end, &quot;Tell the party where this cart is&quot;, true)
+  echo(&quot; &quot;)
+  cechoLink(&quot;&lt;cyan&gt;[Report to Army]&quot;, function() CartPush.report(&quot;art&quot;, room) end, &quot;Tell the army where this cart is&quot;, true)
+  echo(&quot;\n&quot;)
+end
+
+function CartPush.queueBanner()
+  CartPush.cartTextAt = os.time()
+  if CartPush.bannerTrigger then killTrigger(CartPush.bannerTrigger) end
+  CartPush.bannerTrigger = tempPromptTrigger(showBanner, 1)
+end
+
+function CartPush.onCartText()
+  for _, piece in ipairs(cartPieces) do
+    local start = line:find(piece)
+    if start then
+      local offset = cartSentence:find((piece:gsub(&quot;^%^&quot;, &quot;&quot;)), 1, true)
+      local remainder = cartSentence:sub(offset)
+      local length = commonLength(line:sub(start), remainder)
+      highlightSection(start - 1, length)
+      local rest = remainder:sub(length + 2)
+      if start + length - 1 == #line and rest ~= &quot;&quot; then
+        tempLineTrigger(1, 1, function() highlightRemainder(rest) end)
+      end
+      break
+    end
+  end
+  CartPush.queueBanner()
+end
+
+function CartPush.report(channel, room)
+  if not room then
+    say(&quot;Can&apos;t report the cart: I don&apos;t know which room this is.&quot;)
+    return
+  end
+  local area = getRoomAreaName(getRoomArea(room))
+  send(string.format(&quot;%s Cart is at %s in %s.&quot;, channel, roomLabel(room), tostring(area)))
+end
+
+function CartPush.onPushStart(dir, enemy)
+  local room = currentRoom()
+  CartPush.pushing = {room = room, dir = dir, at = os.time()}
+  if enemy then pauseCuring() end
+  announce(CartPush.settings.announcePushing, string.format(&quot;PUSHING CART: [%s] from %s%s.&quot;, dirLabel(dir), roomLabel(room), leftLabel(room)))
+end
+
+function CartPush.onPushed(dir)
+  local pushing = CartPush.pushing
+  local from = pushing and pushing.room
+  local room = exitTarget(from, dir) or currentRoom()
+  CartPush.pushing = nil
+  CartPush.lastSeen = nil
+  CartPush.pushedAt = os.time()
+  setKnown(room, &quot;you&quot;)
+  if CartPush.curingPaused then resumeCuring() end
+  announce(CartPush.settings.announcePushed, string.format(&quot;PUSHED CART: Now in %s%s.&quot;, roomLabel(room), leftLabel(room)))
+  if next(CartPush.highlighted) then updateHighlight(room) end
+end
+
+function CartPush.onGripLost()
+  CartPush.pushing = nil
+  if CartPush.curingPaused then resumeCuring() end
+  selectCurrentLine()
+  fg(&quot;white&quot;)
+  bg(&quot;red&quot;)
+  deselect()
+  resetFormat()
+end
+
+local function checkBeaten(dir, room)
+  if CartPush.pushing and CartPush.pushing.unresolved then
+    CartPush.pushing = nil
+    if CartPush.curingPaused then resumeCuring() end
+    say(string.format(&quot;&lt;yellow&gt;Someone else moved the cart first.&lt;reset&gt; It went [%s] to %s.&quot;, dirLabel(dir), roomLabel(room)))
+  end
+end
+
+function CartPush.onRumbleOff(dir)
+  if os.time() - (CartPush.pushedAt or 0) &lt;= 1 then return end
+  local pushing = CartPush.pushing
+  if pushing and os.time() - pushing.at &gt; pushWindow then
+    CartPush.pushing, pushing = nil, nil
+  end
+  local from = pushing and pushing.room or currentRoom()
+  local room = exitTarget(from, dir)
+  CartPush.lastSeen = {dir = dir, room = room}
+  setKnown(room, &quot;you&quot;)
+  if pushing then
+    pushing.unresolved = true
+    tempPromptTrigger(function() checkBeaten(dir, room) end, 1)
+  end
+end
+
+function CartPush.onNoCaravan()
+  CartPush.pushing = nil
+  if CartPush.known and CartPush.known.room == currentRoom() then markGone() end
+  if CartPush.curingPaused then resumeCuring() end
+  local seen = CartPush.lastSeen
+  if seen then
+    say(string.format(&quot;Cart last seen heading [%s] to %s.&quot;, dirLabel(seen.dir), roomLabel(seen.room)))
+  end
+end
+
+function CartPush.onOtherPush(name, dir)
+  setKnown(currentRoom(), &quot;you&quot;)
+  say(string.format(&quot;%s is pushing the cart [%s].&quot;, name, dirLabel(dir)))
+end
+
+function CartPush.onRoomInfo()
+  local known = CartPush.known
+  local info = gmcp.Room and gmcp.Room.Info
+  if not (known and not known.gone and info and tonumber(info.num) == known.room) then return end
+  local arrivedAt = os.time()
+  tempPromptTrigger(function()
+    if CartPush.known ~= known or currentRoom() ~= known.room then return end
+    if math.abs((CartPush.cartTextAt or 0) - arrivedAt) &gt; 1 then markGone() end
+  end, 1)
+end
+
+local reportPatterns = {
+  &quot;PUSHED CART: Now in .-%((%d+)%)&quot;,
+  &quot;PUSHING CART: %[%a+%] from .-%((%d+)%)&quot;,
+  &quot;Cart is at .-%((%d+)%) in &quot;,
+}
+local reportChannels = {party = &quot;party&quot;, armytell = &quot;army&quot;}
+
+function CartPush.onChannel()
+  local msg = gmcp.Comm and gmcp.Comm.Channel and gmcp.Comm.Channel.Text
+  local channel = msg and reportChannels[msg.channel]
+  if not channel then return end
+  local talker = msg.talker or &quot;&quot;
+  local me = gmcp.Char and gmcp.Char.Status and gmcp.Char.Status.name
+  if talker == &quot;&quot; or talker:lower() == &quot;you&quot; or (me and talker:lower() == me:lower()) then return end
+  local text = (msg.text or &quot;&quot;):gsub(&quot;\27%[[%d;]*m&quot;, &quot;&quot;)
+  for _, pattern in ipairs(reportPatterns) do
+    local room = tonumber(text:match(pattern))
+    if room and roomExists(room) then
+      setKnown(room, talker, channel)
+      return
+    end
+  end
+end
+
+
+function CartPush.flash(name)
+  local wanted, city, entrance = (name or &quot;&quot;):lower(), nil, nil
+  for candidate, id in pairs(enemyCities) do
+    if wanted ~= &quot;&quot; and candidate:sub(1, #wanted) == wanted then city, entrance = candidate, id end
+  end
+  if not city then
+    say(&quot;Usage: cflash &lt;ashtan|cyrene|eleusis|hashan|targossas&gt;&quot;)
+    return
+  end
+  local known = CartPush.known
+  local fromCart = known and not known.gone
+  local from = fromCart and known.room or currentRoom()
+  local cityName = city:sub(1, 1):upper() .. city:sub(2)
+  if not from then
+    say(&quot;cflash: I don&apos;t know where the cart or you are.&quot;)
+    return
+  end
+  local found = cartPath(from, entrance, {area = getRoomArea(entrance)})
+  if not found then
+    say(&quot;cflash: no known route from &quot; .. roomLabel(from) .. &quot; to &quot; .. cityName .. &quot;.&quot;)
+    return
+  end
+  endFlash()
+  local rooms = {from}
+  for _, id in ipairs(found.path) do rooms[#rooms + 1] = id end
+  local r, g, b = unpack(color_table.red)
+  for _, id in ipairs(rooms) do
+    highlightRoom(id, r, g, b, r, g, b, 1, 255, 255)
+    CartPush.flashed[id] = true
+  end
+  say(string.format(&quot;Likely route to %s from %s %s, %d rooms: %s&quot;, cityName, fromCart and &quot;the cart at&quot; or &quot;you at&quot;,
+    roomLabel(from), #found.path, table.concat(found.dirs, &quot;, &quot;)))
+  CartPush.flashTimer = tempTimer(flashSeconds, endFlash)
+end
+
+local function ageLabel(at)
+  local minutes = math.floor((os.time() - at) / 60)
+  if minutes &lt; 1 then return &quot;under a minute ago&quot; end
+  return minutes .. &quot; min ago&quot;
+end
+
+function CartPush.where()
+  local known = CartPush.known
+  if not known then
+    say(&quot;No cart location known yet.&quot;)
+    return
+  end
+  if known.gone then
+    say(string.format(&quot;Cart was last seen at %s %s, but it&apos;s gone from there.&quot;, roomLabel(known.room), ageLabel(known.at)))
+    return
+  end
+  local room = known.room
+  local who = known.source == &quot;you&quot; and &quot;you&quot; or (known.source .. &quot; (&quot; .. known.channel .. &quot;)&quot;)
+  local area = getRoomAreaName(getRoomArea(room))
+  say(string.format(&quot;Cart last known: %s in %s, %s, from %s&quot;, roomLabel(room), tostring(area), ageLabel(known.at), who))
+  echo(&quot;  &quot;)
+  cechoLink(&quot;&lt;cyan&gt;[Show on map]&quot;, function() centerview(room) end, &quot;Centre the map on the cart&quot;, true)
+  echo(&quot; &quot;)
+  cechoLink(&quot;&lt;cyan&gt;[Walk there]&quot;, function() mmp.gotoRoom(room) end, &quot;Walk to the cart&quot;, true)
+  echo(&quot; &quot;)
+  cechoLink(&quot;&lt;cyan&gt;[Report to Party]&quot;, function() CartPush.report(&quot;pt&quot;, room) end, &quot;Tell the party where the cart is&quot;, true)
+  echo(&quot; &quot;)
+  cechoLink(&quot;&lt;cyan&gt;[Report to Army]&quot;, function() CartPush.report(&quot;art&quot;, room) end, &quot;Tell the army where the cart is&quot;, true)
+  echo(&quot;\n&quot;)
+end
+
+local function lockRoute(from, exit)
+  local dest = CartPush.settings.destination
+  local name = tostring(exit):lower()
+  name = shortNames[name] or name
+  if not exitNumbers[name] then
+    say(&quot;cpush: carts only go by ordinary exits (n, ne ... up, down, in, out), not &apos;&quot; .. exit .. &quot;&apos;.&quot;)
+    return false
+  end
+  local first = exitTarget(from, name)
+  if not first then
+    say(&quot;cpush: there&apos;s no &quot; .. name .. &quot; exit here.&quot;)
+    return false
+  end
+  if hasExitLock(from, exitNumbers[name]) then
+    say(&quot;cpush: the &quot; .. name .. &quot; exit is locked on the map.&quot;)
+    return false
+  end
+  local rest = cartPath(first, dest, {avoid = from})
+  if not rest then
+    say(&quot;cpush: no cart route to &quot; .. roomLabel(dest) .. &quot; that leaves by &quot; .. name .. &quot;.&quot;)
+    return false
+  end
+  local route = {dirs = {name}, path = {first}, dest = dest, step = {[from] = 1}}
+  for i, dir in ipairs(rest.dirs) do
+    route.dirs[i + 1], route.path[i + 1] = dir, rest.path[i]
+  end
+  for i, room in ipairs(route.path) do route.step[room] = i + 1 end
+  CartPush.route = route
+  say(&quot;Locked a cart route leaving by &quot; .. exit .. &quot;. cpush off to drop it.&quot;)
+  return true
+end
+
+local function pushLocked(from)
+  local route = CartPush.route
+  if from == route.dest then
+    CartPush.route = nil
+    clearHighlight()
+    say(&quot;Cart route finished: we&apos;re at &quot; .. from .. &quot;. Lock dropped.&quot;)
+    return
+  end
+  local i = route.step[from]
+  if not i then
+    say(&quot;&lt;red&gt;Not pushing:&lt;reset&gt; room &quot; .. from .. &quot; isn&apos;t on the locked cart route. Use cpush &lt;exit&gt; for a new route, or cpush off.&quot;)
+    return
+  end
+  local remaining = {}
+  for n = i, #route.dirs do remaining[#remaining + 1] = route.dirs[n] end
+  say(&quot;&lt;white&gt;Locked route to &lt;yellow&gt;&quot; .. getRoomName(route.dest) .. &quot;&lt;white&gt;: &quot; .. table.concat(remaining, &quot;, &quot;))
+  send(&quot;caravan push &quot; .. route.dirs[i])
+  updateHighlight(from)
+end
+
+local function pushShortest(from)
+  local dest = CartPush.settings.destination
+  if from == dest then
+    clearHighlight()
+    say(&quot;We&apos;re already at &quot; .. dest .. &quot;.&quot;)
+    return
+  end
+  local route = cartPath(from, dest)
+  if not route then
+    say(&quot;cpush: no cart route from &quot; .. roomLabel(from) .. &quot; to &quot; .. roomLabel(dest) .. &quot;.&quot;)
+    return
+  end
+  say(&quot;&lt;white&gt;Route to &lt;yellow&gt;&quot; .. getRoomName(dest) .. &quot;&lt;white&gt;: &quot; .. table.concat(route.dirs, &quot;, &quot;))
+  send(&quot;caravan push &quot; .. route.dirs[1])
+  updateHighlight(from)
+end
+
+function CartPush.setDestination(room)
+  room = tonumber(room)
+  if not room then
+    say(&quot;Usage: cpush to &lt;room id&gt;&quot;)
+    return
+  end
+  if not roomExists(room) then
+    say(&quot;cpush: room &quot; .. room .. &quot; isn&apos;t on the map.&quot;)
+    return
+  end
+  CartPush.settings.destination = room
+  CartPush.pathCache = nil
+  saveSettings()
+  clearHighlight()
+  say(&quot;Cart destination is now &quot; .. roomLabel(room) .. &quot;.&quot;)
+  if CartPush.route then
+    CartPush.route = nil
+    say(&quot;Dropped the locked cart route, since it led somewhere else.&quot;)
+  end
+end
+
+function CartPush.toggle(key)
+  CartPush.settings[key] = not CartPush.settings[key]
+  saveSettings()
+  if not CartPush.settings.highlightRoute then clearHighlight() end
+  if CartPush.settings.markCart then paintMarker() else clearMarker() end
+  CartPush.options()
+end
+
+local function optionRow(key, label)
+  echo(&quot;  &quot;)
+  cechoLink(CartPush.settings[key] and &quot;&lt;green&gt;[X]&quot; or &quot;&lt;grey&gt;[ ]&quot;, function() CartPush.toggle(key) end, &quot;Toggle &quot; .. label, true)
+  cecho(&quot;&lt;reset&gt; &quot; .. label .. &quot;\n&quot;)
+end
+
+function CartPush.options()
+  say(&quot;Cart options&quot;)
+  optionRow(&quot;announcePushing&quot;, &quot;Announce PUSHING CART&quot;)
+  optionRow(&quot;announcePushed&quot;, &quot;Announce PUSHED CART&quot;)
+  optionRow(&quot;highlightRoute&quot;, &quot;Highlight route on the map&quot;)
+  optionRow(&quot;markCart&quot;, &quot;Mark cart on the map&quot;)
+  cecho(&quot;  Destination: &quot; .. roomLabel(CartPush.settings.destination) .. &quot; (cpush to &lt;room id&gt; to change)\n&quot;)
+end
+
+function CartPush.push(arg)
+  if not (mmp and mmp.getPath and mmp.echoPath) then
+    cecho(&quot;&lt;red&gt;cpush needs the Mudlet Mapper package.\n&quot;)
+    return
+  end
+  if arg == &quot;&quot; then arg = nil end
+  local word = arg and arg:lower()
+  if word == &quot;off&quot; then
+    say(CartPush.route and &quot;Dropped the locked cart route.&quot; or &quot;No locked cart route to drop.&quot;)
+    CartPush.route = nil
+    CartPush.pathCache = nil
+    CartPush.known = nil
+    clearMarker()
+    clearHighlight()
+    return
+  end
+  if word == &quot;options&quot; then
+    CartPush.options()
+    return
+  end
+  local destination = word and word:match(&quot;^to%s*(.*)$&quot;)
+  if destination then
+    CartPush.setDestination(destination)
+    return
+  end
+  local from = currentRoom()
+  if not from then
+    say(&quot;cpush: I don&apos;t know which room we&apos;re in.&quot;)
+    return
+  end
+  if arg and not lockRoute(from, arg) then return end
+  if CartPush.route then pushLocked(from) else pushShortest(from) end
+end
+
+registerNamedEventHandler(&quot;CartPush&quot;, &quot;clearHighlightOnExit&quot;, &quot;sysExitEvent&quot;, function()
+  clearHighlight()
+  clearMarker()
+  endFlash()
+end)
+registerNamedEventHandler(&quot;CartPush&quot;, &quot;cartArrivalCheck&quot;, &quot;gmcp.Room.Info&quot;, CartPush.onRoomInfo)
+registerNamedEventHandler(&quot;CartPush&quot;, &quot;cartReports&quot;, &quot;gmcp.Comm.Channel.Text&quot;, CartPush.onChannel)</script>
+				<eventHandlerList />
+			</Script>
+		</ScriptGroup>
+    </ScriptPackage>
+    <KeyPackage>
+    </KeyPackage>
+    <HelpPackage>
+    </HelpPackage>
+</MudletPackage>
