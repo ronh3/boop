@@ -356,44 +356,20 @@ local function ireReady()
     and (type(ire.Target) == "table" or type(ire.Display) == "table")
 end
 
-local function warnIreReadiness(lifecycle)
-  if not (boop.util and boop.util.warn) then return end
-  if type(lifecycle) ~= "table" or lifecycle.ireSeen then return end
-  local stateLifecycle = boop.state and boop.state.lifecycle or nil
-  if type(stateLifecycle) ~= "table" then return end
-  local now = nowSeconds()
-  local lastAt = tonumber(stateLifecycle.lastWarningAt) or 0
-  local lastCode = tostring(stateLifecycle.lastWarningCode or "")
-  local throttle = tonumber(stateLifecycle.warningThrottleSeconds)
-    or GMCP_RETRY_SECONDS
-  if lastCode == "gmcp_ire_missing"
-      and lastAt > 0
-      and (now - lastAt) < throttle then
-    return
-  end
-  stateLifecycle.lastWarningAt = now
-  stateLifecycle.lastWarningCode = "gmcp_ire_missing"
-  boop.util.warn("gmcp_ire_missing -- GMCP IRE missing")
-end
-
 local function requestCoreSupportsThrottled(forceNow)
   if not boop.requestCoreSupports then return false end
-  local lifecycle = boop.state and boop.state.lifecycle or nil
   local now = nowSeconds()
-  local lastAt = type(lifecycle) == "table"
-      and tonumber(lifecycle.lastRetryAt)
-    or nil
-  if not forceNow and lastAt and lastAt > 0 and (now - lastAt) < GMCP_RETRY_SECONDS then
+  local lastAt = tonumber(boop.runtime.lifecycleSnapshot().lastRetryAt)
+  if not forceNow and lastAt and (now - lastAt) < GMCP_RETRY_SECONDS then
     return false
   end
-  boop.requestCoreSupports({
+  local requested = boop.requestCoreSupports({
     requestSkills = true,
     minInterval = 0,
     force = true,
   })
-  if type(lifecycle) == "table" then
-    lifecycle.lastRetryAt = now
-  end
+  if not requested then return false end
+  boop.runtime.noteIreSupportRequest(now)
   return true
 end
 
@@ -431,13 +407,13 @@ function boop.reconcileIreSupport(source, options)
     ireReady(),
     source
   )
-  if options.supportAlreadyRequested == true then
-    boop.state.lifecycle.lastRetryAt = nowSeconds()
-  elseif not lifecycle.ireSeen and requestIfMissing then
-    requestCoreSupportsThrottled(before.ireSeen ~= false)
-  end
   if not lifecycle.ireSeen then
-    warnIreReadiness(lifecycle)
+    if requestIfMissing then
+      requestCoreSupportsThrottled(before.ireSeen)
+    end
+    if boop.runtime.claimIreWarning(nowSeconds()) then
+      boop.util.warn("gmcp_ire_missing -- waiting for IRE.Target or IRE.Display")
+    end
   end
   if lifecycle.ready and not before.ready
       and boop.trace and boop.trace.log then
@@ -1996,6 +1972,7 @@ function boop.events.register()
   add("gmcp.Char.Skills.Info", "boop.onSkillsInfo")
   add("sysDataSendRequest", "boop.onDataSendRequest")
   add("sysConnectionEvent", "boop.onConnectionEvent")
+  add("sysProtocolEnabled", "boop.events.onProtocolEnabled")
   add("demonwalker.arrived", "boop.onWalkArrived")
   add("demonwalker.finished", "boop.onWalkFinished")
 end
@@ -2073,16 +2050,14 @@ function boop.onConnectionEvent()
   if boop.attacks and boop.attacks.clearTemporaryPreferences then
     boop.attacks.clearTemporaryPreferences("connection")
   end
-  if boop.requestCoreSupports then
-    boop.requestCoreSupports({
-      force = true,
-      requestSkills = true,
-    })
-  end
-  boop.reconcileIreSupport("connection", {
-    supportAlreadyRequested = true,
-    requestIfMissing = false,
-  })
+  boop.events.beginConnectionLifecycle("connection")
+end
+
+-- Mudlet sends Core.Supports.Set after the socket opens. Add our modules
+-- after that list, even if the previous connection just announced them.
+function boop.events.onProtocolEnabled(_, protocol)
+  if protocol ~= "GMCP" then return false end
+  return requestCoreSupportsThrottled(true)
 end
 
 local function applyMovementProvisionalCombat(movement)

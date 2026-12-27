@@ -324,6 +324,12 @@ local function lifecycleState()
   return lifecycle
 end
 
+local function resetIreWarning(lifecycle)
+  lifecycle.ireMissingSince = nil
+  lifecycle.lastWarningAt = nil
+  lifecycle.lastWarningCode = ""
+end
+
 function boop.runtime.beginConnectionLifecycle(source)
   local lifecycle = lifecycleState()
   lifecycle.connectionGeneration = lifecycle.connectionGeneration + 1
@@ -332,13 +338,36 @@ function boop.runtime.beginConnectionLifecycle(source)
   lifecycle.ready = false
   lifecycle.source = tostring(source or "connection")
   lifecycle.lastRetryAt = nil
-  lifecycle.lastWarningAt = nil
-  lifecycle.lastWarningCode = ""
+  resetIreWarning(lifecycle)
   return boop.runtime.lifecycleSnapshot()
+end
+
+function boop.runtime.noteIreSupportRequest(now)
+  lifecycleState().lastRetryAt = now
+end
+
+-- Allow the first prompt to precede IRE. Warn once per uninterrupted
+-- absence, without scheduling a timer or letting retries extend the wait.
+function boop.runtime.claimIreWarning(now)
+  local lifecycle = lifecycleState()
+  if not lifecycle.promptSeen or lifecycle.ireSeen
+      or lifecycle.lastWarningCode == "gmcp_ire_missing" then
+    return false
+  end
+  lifecycle.ireMissingSince = lifecycle.ireMissingSince or now
+  if now - lifecycle.ireMissingSince < lifecycle.warningThrottleSeconds then
+    return false
+  end
+  lifecycle.lastWarningAt = now
+  lifecycle.lastWarningCode = "gmcp_ire_missing"
+  return true
 end
 
 function boop.runtime.observeLifecycleIre(available, source)
   local lifecycle = lifecycleState()
+  if available == true and not lifecycle.ireSeen then
+    resetIreWarning(lifecycle)
+  end
   lifecycle.ireSeen = available == true
   lifecycle.ready = lifecycle.promptSeen and lifecycle.ireSeen
   lifecycle.source = tostring(source or "ire")

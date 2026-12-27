@@ -6,7 +6,7 @@ active_phase: "106.1"
 active_phase_name: gmcp-reconnect
 active_branch: phase/106.1-gmcp-reconnect
 active_specification: .planning/phases/106.1-gmcp-reconnect/106.1-CONTEXT.md
-status: hotfix_authorized
+status: hotfix_implemented_awaiting_review
 independent_review: pending
 independent_review_target_sha: null
 human_arbitration: pending
@@ -31,8 +31,8 @@ See: `.planning/PROJECT.md`.
 Branch: `phase/106.1-gmcp-reconnect`
 Specification: `.planning/phases/106.1-gmcp-reconnect/106.1-CONTEXT.md`
 Main baseline: see canonical `main_baseline` in frontmatter.
-Status: The human authorized this isolated fix in chat on 2026-12-26.
-All review and acceptance gates are pending.
+Status: GMCP reconnect correction implemented. See `106.1-VERIFICATION.md`
+for automated results. Independent review and human decisions remain pending.
 
 State writers follow `AGENTS.md`:
 
