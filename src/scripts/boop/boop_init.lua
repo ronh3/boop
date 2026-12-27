@@ -1,6 +1,6 @@
 boop = boop or {}
 
-boop.version = "0.1.496.11"
+boop.version = "0.1.496.12"
 
 boop.defaults = {
   enabled = false,

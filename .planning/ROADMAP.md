@@ -9,19 +9,20 @@
   `0fdce4897c858176af882618ab016621a8221bcb`, historical approval tag
   `phase-00-approved`. Its historical specification and evidence remain under
   `phases/00-lightweight-agent-workflow/`.
-- [ ] **Phase 00.1: Agent Handoffs and Workflow Closure Cleanup** — active
-  workflow-continuation phase. Specification:
-  `phases/00.1-agent-handoffs/00.1-CONTEXT.md`; branch and gates: `STATE.md`.
-  This special workflow phase does not renumber or consume either product
-  hardening or refactor phase sequence.
+- [x] **Phase 00.1: Agent Handoffs and Workflow Closure Cleanup** — merged
+  at `062743fced548cd1b0b4bdcfe66ee0a8eb671cd7` under approval tag
+  `phase-00.1-approved-062743fced54`. See `phases/00.1-agent-handoffs/`.
+- [ ] **Workflow Phase 106: Wire invariant** remains on
+  `phase/106-refactor-wire-invariant` under its separate refactor scope.
+- [ ] **Workflow Phase 106.1: GMCP reconnect hotfix** is active on this branch.
+  See `phases/106.1-gmcp-reconnect/106.1-CONTEXT.md` and `STATE.md`.
 - **Hardening Phase N** means this document's milestone requirement sequence
   below. Its checkboxes and progress table preserve that sequence's history.
 - **Refactor Phase N** means `REFACTOR-ROADMAP.md`'s separate architecture
   sequence. References to numbered phases in the architecture documents use
   that refactor namespace. Refactor Phases 4–5 in Git history do not close
   Hardening Phases 4–5 here.
-- Workflow Phases 00 and 00.1 interrupt product sequencing without renumbering
-  either history.
+- Workflow identifiers preserve both product histories.
   Only `STATE.md` and its named context activate work. Neither the next unchecked
   hardening item nor the next refactor item authorizes a phase transition.
   Human direction must select and qualify the next phase before it begins.
