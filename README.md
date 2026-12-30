@@ -7,6 +7,7 @@ Standalone Mudlet package for Achaea auto hunting.
 - Class profiles: broad Foxhunt-derived profile coverage is included for the shipped classes.
 - IH integration: `ih` output is re-rendered with clickable whitelist/blacklist buttons for denizens.
 - Skill gating uses GMCP `Char.Skills.*` info for standard/rage abilities.
+- On login and reconnect, boop subscribes when Mudlet enables GMCP. Hunting waits for a prompt and either `IRE.Target` or `IRE.Display`, in either order. Other IRE data alone cannot release this hold. If `gmcp_ire_missing` appears, boop keeps checking and resumes automatically when the missing data arrives. The warning appears once per outage.
 - Targeting uses denizen IDs (`settarget <id>`), not names. Gameside synchronization is single-flight: boop accepts `IRE.Target.Set` or `IRE.Target.Info` acknowledgement, permits one bounded retry, and suppresses duplicate sends until the target lifecycle changes.
 
 ## Commands

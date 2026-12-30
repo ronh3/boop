@@ -229,6 +229,8 @@ describe("boop lifecycle recovery", function()
       ["gmcp.IRE.Target.Info"] = "boop.onTargetInfo",
       ["gmcp.Char.Afflictions.List"] = "boop.onDiagAfflictionsList",
       ["sysDataSendRequest"] = "boop.onDataSendRequest",
+      ["sysConnectionEvent"] = "boop.onConnectionEvent",
+      ["sysProtocolEnabled"] = "boop.events.onProtocolEnabled",
     }
     local counts = {}
     for _, entry in ipairs(registrations) do
@@ -240,6 +242,84 @@ describe("boop lifecycle recovery", function()
     for event in pairs(expected) do
       assert.are.equal(1, counts[event] or 0)
     end
+  end)
+
+  it("subscribes after GMCP negotiation even on a fast reconnect", function()
+    local now, sent, commands, warnings = 100, {}, {}, {}
+    replaceGlobal("getEpoch", function() return now end)
+    replaceGlobal("sendGMCP", function(payload) sent[#sent + 1] = payload end)
+    replaceGlobal("send", function(command) commands[#commands + 1] = command end)
+    replaceFunction(boop.util, "warn", function(message) warnings[#warnings + 1] = message end)
+    local supports = {
+      'Core.Supports.Add ["IRE.Target 1"]',
+      'Core.Supports.Add ["IRE.Display 3"]',
+      'Core.Supports.Add ["Char.Afflictions 1"]',
+      'Core.Supports.Add ["Char.Skills 1"]',
+    }
+    replaceFunction(boop.skills, "requestAll", function()
+      sent[#sent + 1] = "skills"
+    end)
+    local expected = copy(supports)
+    expected[#expected + 1] = "skills"
+    -- Same timestamp as package load. Each new negotiation replaces the
+    -- server's list and must get a fresh announcement despite the throttle.
+    boop.requestCoreSupports({ force = true })
+    assert.are.same(supports, sent)
+    for generation = 1, 2 do
+      sent = {}
+      boop.onConnectionEvent()
+      assert.are.same({}, sent)
+      assert.are.same({}, warnings)
+      assert.is_false(boop.state.lifecycle.ready)
+      assert.is_false(boop.state.lifecycle.ireSeen)
+      gmcp.IRE = { Rift = { List = {} } }
+      boop.events.onProtocolEnabled("sysProtocolEnabled", "MXP")
+      assert.are.same({}, sent)
+      boop.events.onProtocolEnabled("sysProtocolEnabled", "GMCP")
+      assert.are.same(expected, sent)
+      assert.are.equal(generation, boop.state.lifecycle.connectionGeneration)
+      assert.is_false(boop.state.lifecycle.promptSeen)
+      assert.is_false(boop.state.lifecycle.ireSeen)
+      now = now + 0.25
+      boop.state.combat.class = gmcp.Char.Status.class
+      boop.onCharStatus()
+      boop.onPrompt()
+      assert.are.same(expected, sent)
+      assert.are.same({}, warnings)
+      assert.is_false(boop.state.lifecycle.ready)
+      gmcp.IRE.Display = { Ohmap = "start" }
+      boop.onIreSupportObserved("gmcp.IRE.Display.Ohmap")
+      assert.is_true(boop.state.lifecycle.ready)
+      assert.are.same({}, commands)
+    end
+  end)
+
+  it("warns once for a sustained missing IRE episode and rearms on recovery", function()
+    local now, warnings = 100, {}
+    replaceGlobal("getEpoch", function() return now end)
+    replaceFunction(boop.util, "warn", function(message) warnings[#warnings + 1] = message end)
+    gmcp.IRE = { Rift = { List = {} } }
+    boop.onConnectionEvent()
+    boop.onPrompt()
+    assert.are.same({}, warnings)
+    now = now + 2.1
+    boop.onPrompt()
+    now = now + 10
+    boop.onPrompt()
+    assert.are.equal(1, #warnings)
+    assert.matches("gmcp_ire_missing", warnings[1], 1, true)
+    assert.matches("IRE.Target or IRE.Display", warnings[1], 1, true)
+    assert.is_false(boop.state.lifecycle.ready)
+    gmcp.IRE.Target = { Set = "" }
+    boop.onTargetSet()
+    assert.is_true(boop.state.lifecycle.ready)
+    assert.are.equal("", boop.state.lifecycle.lastWarningCode)
+    gmcp.IRE.Target = nil
+    boop.onPrompt()
+    assert.is_false(boop.state.lifecycle.ready)
+    now = now + 2.1
+    boop.onPrompt()
+    assert.are.equal(2, #warnings)
   end)
 
   it("tracks IRE readiness without installing a runtime operation owner", function()

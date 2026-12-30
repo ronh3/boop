@@ -2,19 +2,19 @@
 state_version: 2
 milestone: v1.0
 milestone_name: Pre-1.0 Hardening
-active_phase: "00.1"
-active_phase_name: agent-handoffs
-active_branch: phase/00.1-agent-handoffs
-active_specification: .planning/phases/00.1-agent-handoffs/00.1-CONTEXT.md
-status: phase_closed_awaiting_external_exact_sha_authorization
-independent_review: "final_narrow_re_review_complete — Claude, 2026-09-05; final narrow re-review of correction 38ed06213fa173cbfbb28f3f5517eb2f02fdacd0 (range a188153be50376ea1eae13950fbc9d106631308d..38ed06213fa173cbfbb28f3f5517eb2f02fdacd0) recorded in the dated re-review entry in 00.1-ADVERSARIAL-REVIEW.md; H-01 residual, M-01 residual, M-03 residual, N-01, N-02, N-03, N-04, N-05 all VERIFIED FIXED; none partially fixed; none still present; previously fixed H-02, M-02 mechanical, M-04, L-01, L-02 confirmed still fixed; one new low defect N-06 (fail-closed STATE frontmatter truncation) recorded and open; branch HEAD at re-review time b04d225bd1ce44da404312306c761b69fe5783c5; factual closure by re-review only, not an acceptance, not arbitration, and not phase closure"
-independent_review_target_sha: 38ed06213fa173cbfbb28f3f5517eb2f02fdacd0
-human_arbitration: "complete — Human, 2026-09-05; Phase 00.1 findings arbitrated, all prior findings accepted factually closed, N-06 accepted non-blocking; see dated human arbitration entry in 00.1-ADVERSARIAL-REVIEW.md"
-live_mudlet_validation: "not_applicable — Human, 2026-09-05; Phase 00.1 is workflow/process/tooling-only and requires no live Mudlet validation; see dated 00.1-UAT.md closure entry"
-phase_closure: "approved — Human, 2026-09-05; Phase 00.1 approved for closure; see dated 00.1-UAT.md closure entry"
+active_phase: "106.1"
+active_phase_name: gmcp-reconnect
+active_branch: phase/106.1-gmcp-reconnect
+active_specification: .planning/phases/106.1-gmcp-reconnect/106.1-CONTEXT.md
+status: hotfix_implemented_awaiting_review
+independent_review: pending
+independent_review_target_sha: null
+human_arbitration: pending
+live_mudlet_validation: pending_human_determination
+phase_closure: pending_human_authorization
 merge_authorization: pending_external_exact_sha_authorization
-main_baseline: 0fdce4897c858176af882618ab016621a8221bcb
-last_updated: "2026-09-05"
+main_baseline: 8bd8ebcf04f17f558dadbfcda983b5cfef2911bb
+last_updated: "2026-12-26"
 ---
 
 # Project State
@@ -24,15 +24,15 @@ last_updated: "2026-09-05"
 See: `.planning/PROJECT.md`.
 
 **Core value:** boop must make Achaea hunting safer, clearer, and less noisy without taking control away from the operator.
-**Current focus:** Phase 00.1 — agent handoffs and workflow closure cleanup
+**Current focus:** Phase 106.1 — GMCP reconnect hotfix
 
 ## Current Position
 
-Branch: `phase/00.1-agent-handoffs`
-Specification: `.planning/phases/00.1-agent-handoffs/00.1-CONTEXT.md`
+Branch: `phase/106.1-gmcp-reconnect`
+Specification: `.planning/phases/106.1-gmcp-reconnect/106.1-CONTEXT.md`
 Main baseline: see canonical `main_baseline` in frontmatter.
-Status: Implementation complete; awaiting independent Claude review. All Phase
-00.1 gates remain pending.
+Status: GMCP reconnect correction implemented. See `106.1-VERIFICATION.md`
+for automated results. Independent review and human decisions remain pending.
 
 State writers follow `AGENTS.md`:
 
@@ -46,16 +46,14 @@ State writers follow `AGENTS.md`:
 - No actor may advance, reset, or clear another writer's gate. Codex may
   initialize new gates as pending, never infer approval or close a finding.
 
-Phase 00 is historical and complete on `main` at
-`0fdce4897c858176af882618ab016621a8221bcb`, preserved by the annotated
-`phase-00-approved` tag. Its review, UAT, and verification artifacts remain
-historical evidence only and do not advance any Phase 00.1 gate.
+Phases 00 and 00.1 retain their historical evidence on main. Phase 106
+remains on its own branch with its Wire refactor scope unchanged.
 
 ## Session Continuity
 
-Current work is the human-authorized Phase 00.1 workflow-only scope. Resume with
-`00.1-CONTEXT.md`, `00.1-ADVERSARIAL-REVIEW.md`, `00.1-VERIFICATION.md`, and
-`00.1-UAT.md`. Do not resume historical Phase 03 plans or begin refactor Phase 6.
+The human designated the conversation as the handoff for this hotfix.
+Use the Phase 106.1 context and its verification, review and UAT records.
+Neither mailbox was reassigned. No refactor work is active on this branch.
 
 ## Historical Planning Record
 

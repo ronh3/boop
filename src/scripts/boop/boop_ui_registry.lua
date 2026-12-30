@@ -757,6 +757,7 @@ boop.registry.ui.helpTopics = {
     },
     notes = {
       "Use trace when you need decision-flow history; use status/debug for computed readiness and active operation state.",
+      "After login, boop waits for a prompt and either IRE.Target or IRE.Display. If gmcp_ire_missing appears, boop keeps checking and clears the hold automatically when the data arrives.",
       "Operation enter/exit plus exact interrupt success, failure, and timeout terminals always render live once per accepted producer event, before prompt gag summaries flush.",
       "The retained 100-entry buffer keeps every accepted routine event; only unchanged `target_lost`, `room_partial`, and no-target fingerprints collapse from the live stream, while changed state and unexpected denial/authority failures stay visible.",
       "Use `boop debug skills` when an expected attack is missing and `boop debug attacks` when the wrong attack profile or preference is suspected.",

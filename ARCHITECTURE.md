@@ -249,7 +249,7 @@ This list is **closed and versioned**. Adding to it requires editing this sectio
 | `boop.state.combat` | `boop.runtime` (broad residual declaration during staged schema/lifecycle migration) | Runtime owns residual lifecycle/reset fields; Combat writes `attacking` and `limiters`; attacks, events, safety, rage, ui, and stats retain narrower current responsibilities |
 | `boop.state.combat.openerUsedByClass`, `.temporaryAttackPreferences` | `boop.attacks` | attacks |
 | `boop.state.combat.blockersByOwner`, `.operationLocksByOwner`, `.operationLock`, `.blocker` | `boop.locks` | Runtime may initialize, repair, or migration-prune these fields as schema custodian; ordinary semantic mutation belongs to Locks and consumers use its APIs/snapshots |
-| `boop.state.lifecycle` | `boop.runtime` | events 1 |
+| `boop.state.lifecycle` | `boop.runtime` | Runtime owns connection resets, readiness, support timestamps and warning state. Events supplies protocol, prompt and IRE observations. |
 | `boop.state.targeting` | `boop.targets` | Targets owns target identity, shield, denizens, called-target, and game-sync transitions |
 | `boop.state.targeting.roomObservation` | `boop.room` | Room only; Runtime retains physical defaults as schema custody |
 | `boop.state.targeting.movementIntent` | `boop.room` | Room only; Walk observes it through Room APIs |
@@ -362,9 +362,22 @@ A further textual match at `boop_targets.lua:925` is an error-message string (`"
 
 ### Entry points
 
-- **Twenty anonymous event handlers** registered by `boop.events.register()`: `gmcp.Char.Afflictions.List`, `gmcp.Char.Items.{List,Add,Remove,Update}`, `gmcp.Room.Info`, `gmcp.IRE.Display.{ButtonActions,FixedFont,Ohmap}`, `gmcp.IRE.Target.{Set,Info}`, `gmcp.Char.Status`, `gmcp.Char.Vitals`, `gmcp.Char.Skills.{Groups,List,Info}`, `sysDataSendRequest`, `sysConnectionEvent`, `demonwalker.arrived`, `demonwalker.finished`.
+- **Twenty-one anonymous event handlers** registered by `boop.events.register()`: `gmcp.Char.Afflictions.List`, `gmcp.Char.Items.{List,Add,Remove,Update}`, `gmcp.Room.Info`, `gmcp.IRE.Display.{ButtonActions,FixedFont,Ohmap}`, `gmcp.IRE.Target.{Set,Info}`, `gmcp.Char.Status`, `gmcp.Char.Vitals`, `gmcp.Char.Skills.{Groups,List,Info}`, `sysDataSendRequest`, `sysConnectionEvent`, `sysProtocolEnabled`, `demonwalker.arrived`, `demonwalker.finished`.
 - **One always-on prompt trigger** — `src/triggers/boop_lifecycle/Prompt.lua`, a native Mudlet `prompt` pattern calling `boop.onPrompt()`. Its folder is the only trigger folder active when boop is disabled.
 - **512 gameplay triggers** in the `boop` folder, enabled and disabled wholesale by `boop.triggers.setEnabled()`.
+
+### GMCP reconnect
+
+`sysConnectionEvent` resets the connection lifecycle. Mudlet sends its initial
+module list before [raising `sysProtocolEnabled` for GMCP](https://wiki.mudlet.org/w/Manual:Technical_Manual/en#sysProtocolEnabled).
+At that event Boop announces its modules and requests skills, even on rapid
+reconnect. Bootstrap still covers installation while connected. Character
+status and enable can retry missing support under the existing backoff.
+
+Readiness requires a prompt and either a Target or Display table. A support
+request alone leaves readiness unchanged. If IRE is still absent two seconds
+after the first missing prompt observation, a subsequent check warns once.
+Recovery or reconnect resets that warning. Prompt checks never request support.
 
 ### Combat and action flow
 

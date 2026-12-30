@@ -3953,8 +3953,10 @@ describe("boop event-driven state transitions", function()
     assert.is_nil(finishedRunGeneration)
   end)
 
-  it("re-announces core gmcp supports on connection-ready events", function()
+  it("defers the reconnect support and skill requests until GMCP is enabled", function()
     boop.onConnectionEvent()
+    assert.are.same({}, gmcp_requests)
+    boop.events.onProtocolEnabled("sysProtocolEnabled", "GMCP")
 
     assert.stub(send_gmcp_stub).was_called_with('Core.Supports.Add ["IRE.Target 1"]')
     assert.stub(send_gmcp_stub).was_called_with('Core.Supports.Add ["IRE.Display 3"]')
