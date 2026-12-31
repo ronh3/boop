@@ -180,7 +180,7 @@ describe("boop lifecycle recovery", function()
     assert.are.same({
       {
         action = "enable",
-        name = "boop lifecycle",
+        name = "boop_lifecycle",
       },
       {
         action = "disable",
@@ -199,7 +199,7 @@ describe("boop lifecycle recovery", function()
     assert.are.same({
       {
         action = "enable",
-        name = "boop lifecycle",
+        name = "boop_lifecycle",
       },
       {
         action = "disable",
@@ -207,7 +207,7 @@ describe("boop lifecycle recovery", function()
       },
       {
         action = "enable",
-        name = "boop lifecycle",
+        name = "boop_lifecycle",
       },
       {
         action = "enable",

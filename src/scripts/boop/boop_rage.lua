@@ -482,6 +482,38 @@ function boop.rage.onPrompt()
   return terminalizePending(operation, "executed", "prompt") and true or false
 end
 
+local function scheduleFallback(key, seconds)
+  local state = rageState()
+  local timers = state.timers
+  if timers[key] then
+    killTimer(timers[key])
+    timers[key] = nil
+  end
+  state.timerGenerations[key] =
+    (tonumber(state.timerGenerations[key]) or 0) + 1
+  if seconds <= 0 then return end
+  local timerGeneration = state.timerGenerations[key]
+  local expectedConnection = connectionGeneration()
+  local timerId
+  timerId = tempTimer(seconds, function()
+    local current = rageState()
+    if tonumber(current.timerGenerations[key]) == timerGeneration
+        and current.timers[key] == timerId
+        and connectionGeneration() == expectedConnection then
+      current.timers[key] = nil
+      if key == "maul" then
+        -- No authoritative cooldown duration. Let the next eligible attack
+        -- try again, without claiming a game-confirmed recovery.
+        current.ready.maul = nil
+        boop.trace.log("maul fallback: readiness unknown, next attempt allowed")
+      else
+        boop.rage.setReady(key, true)
+      end
+    end
+  end)
+  timers[key] = timerId
+end
+
 function boop.rage.onRageUsed(ability, identity)
   local state = rageState()
   if identity == nil or sameIdentity(state.pending, identity) then
@@ -495,32 +527,8 @@ function boop.rage.onRageUsed(ability, identity)
     key = boop.util.safeLower(ability)
   end
   if key == "" then return end
-
   boop.rage.setReady(key, false)
-
-  local seconds = tonumber(boop.config.rageFallbackSeconds) or 26
-  if seconds <= 0 then return end
-
-  local timers = state.timers
-  if timers[key] then
-    killTimer(timers[key])
-  end
-  state.timerGenerations[key] =
-    (tonumber(state.timerGenerations[key]) or 0) + 1
-  local timerGeneration = state.timerGenerations[key]
-  local expectedConnection = connectionGeneration()
-  local timerId
-  timerId = tempTimer(seconds, function()
-    local current = rageState()
-    if tonumber(current.timerGenerations[key]) == timerGeneration
-        and current.timers[key] == timerId
-        and connectionGeneration() == expectedConnection then
-      boop.rage.setReady(key, true)
-      current.timers[key] = nil
-    end
-  end)
-  timers[key] = timerId
-  boop.state.rage.timers = timers
+  scheduleFallback(key, tonumber(boop.config.rageFallbackSeconds) or 26)
 end
 
 function boop.rage.onTriumphFreeRage()
@@ -660,6 +668,7 @@ function boop.rage.onConnectionReset(reason)
       (tonumber(state.timerGenerations[key]) or 0) + 1
   end
   state.timers = {}
+  state.ready.maul = nil
   state.globalCooldownOpen = true
   state.freeNext = false
   if boop.state.combat and boop.state.combat.limiters then
@@ -738,46 +747,40 @@ function boop.rage.etaToRage(targetRage, currentRage, windowSeconds)
   return (target - current) / rate
 end
 
+-- Companion evidence is passive even when hunting is off. It never
+-- spends Battlerage, consumes Triumph or dispatches a command.
+local function observeMaul(pet, outcome)
+  local ready = outcome == "ready"
+  boop.rage.setReady("maul", ready)
+  local seconds = tonumber(boop.config.rageFallbackSeconds) or 26
+  if seconds <= 0 then seconds = 26 end
+  scheduleFallback("maul", ready and 0 or seconds)
+  local detail = ready and "" or (" | omitted until ready or fallback in " .. seconds .. "s")
+  boop.trace.log(pet .. " maul " .. outcome .. detail)
+end
+
 function boop.rage.onHoundMaulUsed()
-  boop.rage.setReady("maul", false)
-  if boop.trace and boop.trace.log then
-    boop.trace.log("hound maul used")
-  end
+  observeMaul("hound", "used")
 end
 
 function boop.rage.onHoundMaulReady()
-  boop.rage.setReady("maul", true)
-  if boop.trace and boop.trace.log then
-    boop.trace.log("hound maul ready")
-  end
+  observeMaul("hound", "ready")
 end
 
 function boop.rage.onHoundMaulNotReady()
-  boop.rage.setReady("maul", false)
-  if boop.trace and boop.trace.log then
-    boop.trace.log("hound maul not ready")
-  end
+  observeMaul("hound", "not ready")
 end
 
 function boop.rage.onHyenaMaulUsed()
-  boop.rage.setReady("maul", false)
-  if boop.trace and boop.trace.log then
-    boop.trace.log("hyena maul used")
-  end
+  observeMaul("hyena", "used")
 end
 
 function boop.rage.onHyenaMaulReady()
-  boop.rage.setReady("maul", true)
-  if boop.trace and boop.trace.log then
-    boop.trace.log("hyena maul ready")
-  end
+  observeMaul("hyena", "ready")
 end
 
 function boop.rage.onHyenaMaulNotReady()
-  boop.rage.setReady("maul", false)
-  if boop.trace and boop.trace.log then
-    boop.trace.log("hyena maul not ready")
-  end
+  observeMaul("hyena", "not ready")
 end
 
 local function normalizeEntityName(name)

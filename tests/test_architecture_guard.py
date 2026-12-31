@@ -392,11 +392,13 @@ class ProductionGuardTests(unittest.TestCase):
     def test_repository_graph_and_complete_check_match_accepted_facts(self) -> None:
         graph = load_repository_graph(ROOT)
         self.assertEqual(25, len(graph.modules))
-        self.assertEqual(141, len(graph.edges))
-        self.assertEqual(133, len(graph.executable_edges))
+        self.assertEqual(139, len(graph.edges))
+        self.assertEqual(131, len(graph.executable_edges))
         self.assertEqual(42, len(graph.data_edges))
         self.assertEqual(34, len(graph.executable_edges & graph.data_edges))
-        self.assertEqual(7, len(graph.reciprocal_pairs()))
+        self.assertEqual(6, len(graph.reciprocal_pairs()))
+        self.assertNotIn(("boop_wire", "boop_rage"), graph.edges)
+        self.assertNotIn(("boop_events", "boop_safety"), graph.edges)
         self.assertEqual([22], sorted(len(value) for value in graph.nontrivial_sccs()))
         self.assertEqual(["boop_bootstrap"], graph.composition_roots())
         self.assertEqual([], graph.unresolved_references)
@@ -404,7 +406,7 @@ class ProductionGuardTests(unittest.TestCase):
 
         errors, summary = check_repository_architecture(ROOT)
         self.assertEqual([], errors)
-        self.assertEqual(141, summary["edges"])
+        self.assertEqual(139, summary["edges"])
         self.assertEqual(4, summary["legacy_indirection_exceptions"])
         self.assertEqual(1, summary["schema_custody_exceptions"])
 

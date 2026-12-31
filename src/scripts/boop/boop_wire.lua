@@ -1,29 +1,6 @@
 boop.wire = boop.wire or {}
 boop.wire.separator = boop.wire.separator or "/"
 
-local function markUnnamableMaulUsed(action)
-  if not action or action == "" then return end
-  if not gmcp or not gmcp.Char or not gmcp.Char.Status then return end
-  local class = boop.util.safeLower(gmcp.Char.Status.class or "")
-  if class ~= "unnamable" and class ~= "infernal" then return end
-
-  local normalized = boop.util.safeLower(action)
-  local parts = boop.util.split(normalized, boop.wire.separator)
-  for _, part in ipairs(parts) do
-    local trimmed = boop.util.trim(part)
-    if boop.util.starts(trimmed, "hyena maul ")
-      or boop.util.starts(trimmed, "hound maul ")
-      or boop.util.starts(trimmed, "maul ")
-      or boop.util.starts(trimmed, "dominion maul ")
-    then
-      if boop.rage and boop.rage.setReady then
-        boop.rage.setReady("maul", false)
-      end
-      return
-    end
-  end
-end
-
 local function assistLeader()
   if not boop or not boop.config then
     return ""
@@ -237,9 +214,7 @@ function boop.wire.executeAction(action, targetId, forceQueue, options)
       aliasBinding = action,
     })
   end
-  if sentAny and standardKind then
-    markUnnamableMaulUsed(action)
-  elseif not sentAny and standardTracked then
+  if not sentAny and standardTracked then
     abortStandard("standard produced no wire commands")
   end
   return sentAny

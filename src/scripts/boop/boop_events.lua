@@ -2954,61 +2954,46 @@ function boop.onStandardCommandRecovery(line)
 end
 
 function boop.retryStandardDispatch(operation, reason)
-  if type(operation) ~= "table"
-      or not boop.config
-      or not boop.config.enabled
-      or operation.quarantined
-      or operationHolds("queue")
-      or operationHolds("target")
-      or operationHolds("combat")
-      or operationHolds("gold")
-      or boop.state.diag.hold
-      or boop.state.gold.getPending
-      or boop.state.gold.putPending then
+  if type(operation) ~= "table" or operation.quarantined
+      or not boop.config.enabled or boop.state.combat.fleeing then
     return false
   end
-  if gmcp and gmcp.Char and gmcp.Char.Vitals
-      and (
-        gmcp.Char.Vitals.bal ~= "1"
-        or gmcp.Char.Vitals.eq ~= "1"
-      ) then
-    return false
-  end
+  local vitals = gmcp and gmcp.Char and gmcp.Char.Vitals
+  if not vitals or vitals.bal ~= "1" or vitals.eq ~= "1" then return false end
   local targetId = tostring(operation.targetId or "")
-  if targetId == ""
-      or tostring(boop.state.targeting.currentTargetId or "")
-        ~= targetId
-      or not boop.targets
-      or not boop.targets.isCurrentTargetEligible
+  if targetId == "" or targetId ~= tostring(boop.state.targeting.currentTargetId)
       or not boop.targets.isCurrentTargetEligible() then
     return false
   end
   local authority = copySourceAuthority(operation.sourceAuthority)
-  if authority
-      and not roomAuthorityCurrent(
-        authority,
-        "standard retry"
-      ) then
+    or currentRoomSourceAuthority()
+  if not authority or not roomAuthorityCurrent(authority, "standard retry") then
     return false
   end
-  if boop.safety
-      and boop.safety.shouldFlee
-      and boop.safety.shouldFlee() then
+
+  -- The companion may have acted even when the weapon did not. Rebuild the
+  -- command with current modifiers and require the ordinary tick gates.
+  local gate = boop.combat.evaluateGates({
+    kind = "tick",
+    context = boop.runtime.context(authority),
+  })
+  if not gate.allowed or gate.targetId ~= targetId
+      or not gate.plan.standard or gate.plan.standard == "" then
     return false
   end
   local emitted = boop.wire.executeAction(
-    operation.action,
+    gate.plan.standard,
     targetId,
     operation.mode == "queued",
     {
-      roomOwned = authority and true or false,
+      roomOwned = true,
       sourceAuthority = authority,
       dispatchMode = operation.mode,
       standardRetryBudget = tonumber(operation.retryBudget) or 0,
     }
   )
   if emitted and boop.gag and boop.gag.noteStandardIntent then
-    boop.gag.noteStandardIntent(operation.action)
+    boop.gag.noteStandardIntent(gate.plan.standard)
   end
   if emitted and boop.trace and boop.trace.log then
     boop.trace.log("standard retry dispatched: " .. tostring(reason or "retry"))

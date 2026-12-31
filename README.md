@@ -77,8 +77,9 @@ Standalone Mudlet package for Achaea auto hunting.
 - Standard attacks and rage actions are independent and can fire together.
 - In queueing mode, every standard uses `queue addclearfull freestand BOOP_ATTACK`, so it replaces the whole balance/equilibrium queue rather than appending beside older work.
 - An observed queued standard owns an exact generation until the prompt after matching success/denial evidence. Candidate-free ready evidence starts one bounded grace and recovery retry instead of guessing completion immediately.
+- After a denied attack, Boop remembers a cure even if it arrives before the prompt. It retries at most once with current targeting and safety checks. If the cure message is missed, normal planning resumes on the first prompt with balance and equilibrium at least eight seconds after the denial.
 - While that queued generation is pending, target changes, alias rebinding, another standard, Rage, and direct dispatch are serialized behind it.
-- When hunting is off, boop disables its trigger/text-replacement folder; aliases remain available so `boop on` and configuration commands still work.
+- When hunting is off, attacks and text replacement stop. Aliases, prompt observation and passive companion Maul tracking remain active.
 - `boop ragemode big` pools rage until a `Big Damage` rage attack is usable; it only uses `Small Damage` while big is on cooldown.
 - `boop ragemode aff` is rejected when the active class has no affliction rage ability; a stale cross-class `aff` setting uses `simple` damage selection until changed.
 - `boop ragepool 50` permits an ordinary rage action only when paying its cost would leave at least 50 rage. Shieldbreaks and Triumph free rage remain immediate. Use `boop ragepool off` to disable it.
@@ -109,7 +110,7 @@ Standalone Mudlet package for Achaea auto hunting.
 - If an interrupt-displaced pack replay times out, boop releases the old operation into a nonblocking quarantine. Prompts never auto-replay it: the old command's first ready prompt, following result prompt, bounded grace, and then a newer complete inventory list must prove sovereigns remain. Even then, a put waits for a later safe gold opportunity that passes every combat, queue, gold, and walk gate.
 - Gold get/put has trigger-based success/failure tracking, including Achaea's `pick up` and `scoop up` pickup confirmations, with limited retries and warning output when retries are exhausted.
 - For `Two Handed` spec with `Focus` known in `Weaponmastery`, boop prepends `battlefury focus <speed|precision>/` to standard damage attacks (never shieldbreakers); configure it with `boop focus`.
-- For `Unnamable` with `Maul` known in `Dominion`, boop prepends `hound maul &tar/`; for `Infernal` with `Maul` known in `Malignity`, it prepends `hyena maul &tar/`. Queued Maul remains in the attack alias until Achaea confirms it was used or unavailable, then boop waits for the cooldown-ready line before prepending it again.
+- For `Unnamable` with `Maul` known in `Dominion`, boop prepends `hound maul &tar/`; for `Infernal` with `Maul` known in `Malignity`, it prepends `hyena maul &tar/`. Boop waits for game confirmation of use or rejection before suppressing Maul. It listens for cooldown recovery even while off. If the message is missed, the next eligible attack can try again after the fallback interval (26 seconds by default). The timer sends no commands.
 - Dragon classes include `blast &tar` as a standard damage option, so it can be selected with `boop prefer dam blast`; rage and pull-rage actions are left unchanged.
 - Infernal includes `quash &tar/arc` as `quarc`, so it can be selected with `boop prefer dam quarc`.
 - Psion includes `weave flurry &tar` as a standard damage option, so it can be selected with `boop prefer dam flurry`.

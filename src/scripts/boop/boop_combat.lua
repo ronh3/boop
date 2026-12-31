@@ -182,11 +182,6 @@ function boop.combat.evaluateGates(intent)
     if standardPending then
       return verdict(false, "standard_pending", "exact standard lifecycle pending")
     end
-    if boop.runtime
-        and boop.runtime.standardRecoveryPending
-        and boop.runtime.standardRecoveryPending() then
-      return verdict(false, "standard_recovery_pending", "exact standard lifecycle pending")
-    end
   else
     if lifecycle.ready ~= true then
       return verdict(
@@ -228,6 +223,17 @@ function boop.combat.evaluateGates(intent)
     if state.diag and state.diag.hold then
       return verdict(false, "diag_hold", "diagnostic interrupt pending")
     end
+  end
+
+  if boop.runtime
+      and boop.runtime.standardRecoveryPending
+      and boop.runtime.standardRecoveryPending() then
+    -- A denied attack is already terminal. Its recovery wait must not
+    -- delay an emergency escape.
+    if kind == "tick" and boop.safety.shouldFlee() then
+      return verdict(false, "flee", "flee threshold reached", { flee = true })
+    end
+    return verdict(false, "standard_recovery_pending", "waiting for obstacle recovery")
   end
 
   if kind == "tick" then
@@ -413,7 +419,7 @@ function boop.combat.tickStep(context)
         or gate.code == "standard_recovery_pending" then
       effects[#effects + 1] = {
         kind = "trace",
-        message = "tick held: exact standard lifecycle pending",
+        message = "tick held: " .. gate.label,
       }
     elseif gate.held then
       effects[#effects + 1] = heldEffect(

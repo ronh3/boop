@@ -5,7 +5,7 @@ describe("boop prequeue", function()
   local send_gmcp_stub
   local timer_stub
   local kill_timer_stub
-  local epoch_stub
+  local epoch_stub, epoch
   local last_delay
   local last_callback
   local sent
@@ -84,8 +84,9 @@ describe("boop prequeue", function()
       return timerId
     end)
     kill_timer_stub = stub(_G, "killTimer", function(_) end)
+    epoch = 100
     epoch_stub = stub(_G, "getEpoch", function()
-      return 100
+      return epoch
     end)
   end)
 
@@ -1019,6 +1020,167 @@ describe("boop prequeue", function()
       assert.are.equal(2, commandCount(
         "queue addclearfull freestand BOOP_ATTACK"
       ))
+    end)
+
+    local stun = "You are stunned and cannot do that."
+    local cured = "You are no longer stunned."
+    local queueCommand = "queue addclearfull freestand BOOP_ATTACK"
+
+    local function readyPrompt()
+      gmcp.Char.Vitals.bal = "1"
+      gmcp.Char.Vitals.eq = "1"
+      boop.onPrompt()
+    end
+
+    it("keeps a matching cure before the denial prompt and waits for balance", function()
+      queueOwnedStandard()
+      assert.is_false(boop.onStandardCommandOutcome(cured))
+      assert.is_true(boop.onStandardCommandOutcome(stun))
+      assert.is_false(boop.onStandardCommandOutcome("You stand up."))
+      assert.is_true(boop.onStandardCommandOutcome(cured))
+      boop.onPrompt()
+      assert.is_true(boop.runtime.standardRecoveryPending())
+      assert.are.equal(1, commandCount(queueCommand))
+      readyPrompt()
+      assert.are.equal(2, commandCount(queueCommand))
+      assert.are.equal(0, boop.runtime.standardSnapshot().retryBudget)
+      assert.is_false(boop.runtime.standardRecoveryPending())
+    end)
+
+    it("retries exactly once when the cure precedes the same ready prompt", function()
+      queueOwnedStandard()
+      boop.onStandardCommandOutcome(stun)
+      boop.onStandardCommandOutcome(cured)
+      readyPrompt()
+      assert.are.equal(2, commandCount(queueCommand))
+      assert.is_false(boop.runtime.standardRecoveryPending())
+      assert.are.equal(0, boop.runtime.standardSnapshot().retryBudget)
+    end)
+
+    it("discards early recovery when a later denial supersedes it", function()
+      queueOwnedStandard()
+      boop.onStandardCommandOutcome(stun)
+      boop.onStandardCommandOutcome(cured)
+      boop.onStandardCommandOutcome(stun)
+      readyPrompt()
+      assert.is_true(boop.runtime.standardRecoveryPending())
+      assert.are.equal(1, commandCount(queueCommand))
+    end)
+
+    for _, mode in ipairs({ "direct", "queued" }) do
+      it("resumes " .. mode .. " combat after a swallowed attack and a stunned retry", function()
+        boop.config.useQueueing = mode == "queued"
+        helper.setTarget("42", "a test denizen", "80%")
+        observe_outbound = true
+        assert.is_true(boop.executeAction("command hound at 42"))
+        readyPrompt()
+        local grace = scheduled[#scheduled].callback
+        grace()
+        local retry = boop.runtime.standardSnapshot()
+        assert.are.equal(0, retry.retryBudget)
+        assert.is_true(boop.onStandardCommandOutcome(stun))
+        readyPrompt()
+        assert.is_true(boop.runtime.standardRecoveryPending())
+        assert.is_true(boop.onStandardCommandOutcome(cured))
+        readyPrompt()
+        assert.is_false(boop.runtime.standardRecoveryPending())
+        local fresh = boop.runtime.standardSnapshot()
+        assert.is_true(fresh.generation > retry.generation)
+        assert.are.equal(1, fresh.retryBudget)
+        grace()
+        assert.are.equal(3, commandCount(mode == "queued"
+          and queueCommand or "command hound at 42"))
+        assert.are.equal(0, commandCount("clearqueue all"))
+      end)
+    end
+
+    it("bounds a missing cure and returns through the regular combat gates", function()
+      boop.config.traceEnabled = true
+      queueOwnedStandard()
+      boop.onStandardCommandOutcome(stun)
+      readyPrompt()
+      epoch = 107
+      readyPrompt()
+      assert.is_true(boop.runtime.standardRecoveryPending())
+      gmcp.Char.Vitals.bal = "0"
+      assert.is_false(boop.prequeueStandard())
+      epoch = 109
+      boop.onPrompt()
+      assert.is_true(boop.runtime.standardRecoveryPending())
+      seedOperation("pull:999", "pull_pending", "pull pending")
+      readyPrompt()
+      assert.is_false(boop.runtime.standardRecoveryPending())
+      assert.are.equal(1, traceCount("standard recovery expired"))
+      assert.are.equal(1, commandCount(queueCommand))
+      assert.are.equal(0, commandCount("clearqueue all"))
+      assert.is_table(blockerFor("pull:999"))
+    end)
+
+    it("does not replay a recovered command across a target change", function()
+      queueOwnedStandard()
+      boop.onStandardCommandOutcome(stun)
+      readyPrompt()
+      helper.setDenizens({})
+      helper.setTarget("", "")
+      boop.onStandardCommandOutcome(cured)
+      readyPrompt()
+      assert.is_false(boop.runtime.standardRecoveryPending())
+      assert.are.equal(1, commandCount(queueCommand))
+    end)
+
+    it("starts fresh on a ready prompt when no cure ever arrives", function()
+      local initial = queueOwnedStandard()
+      boop.onStandardCommandOutcome(stun)
+      readyPrompt()
+      epoch = 108
+      readyPrompt()
+      assert.is_false(boop.runtime.standardRecoveryPending())
+      local fresh = boop.runtime.standardSnapshot()
+      assert.is_true(fresh.generation > initial.generation)
+      assert.are.equal(1, fresh.retryBudget)
+      assert.are.equal(1, commandCount("command hound at 42"))
+      assert.is_false(boop.onStandardCommandOutcome(cured))
+    end)
+
+    it("permits emergency flee during a denial hold", function()
+      queueOwnedStandard()
+      boop.onStandardCommandOutcome(stun)
+      readyPrompt()
+      gmcp.Char.Vitals.hp = 100
+      local gate = boop.combat.evaluateGates({ kind = "tick" })
+      assert.is_true(gate.flee)
+      assert.are.equal(1, commandCount(queueCommand))
+    end)
+
+    it("discards a recovery on reconnect and ignores a late cure", function()
+      queueOwnedStandard()
+      boop.onStandardCommandOutcome(stun)
+      readyPrompt()
+      boop.events.beginConnectionLifecycle("connection")
+      assert.is_false(boop.runtime.standardRecoveryPending())
+      assert.is_false(boop.onStandardCommandOutcome(cured))
+      assert.are.equal(1, commandCount(queueCommand))
+    end)
+
+    it("does not send a grace retry with hunting disabled", function()
+      queueOwnedStandard()
+      readyPrompt()
+      local grace = scheduled[#scheduled].callback
+      boop.config.enabled = false
+      grace()
+      assert.is_false(boop.runtime.standardPending())
+      assert.are.equal(1, commandCount(queueCommand))
+    end)
+
+    it("honors a walk-only operation lock when a matching cure arrives", function()
+      queueOwnedStandard()
+      boop.onStandardCommandOutcome(stun)
+      readyPrompt()
+      seedOperation("pull:991", "pull_pending", "movement", { walk = true })
+      boop.onStandardCommandOutcome(cured)
+      readyPrompt()
+      assert.is_false(boop.runtime.standardRecoveryPending())
+      assert.are.equal(1, commandCount(queueCommand))
     end)
 
     it("starts one grace only at the first ready prompt and lets its stale callback expire once", function()

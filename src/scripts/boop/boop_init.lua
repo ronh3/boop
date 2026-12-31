@@ -1,6 +1,6 @@
 boop = boop or {}
 
-boop.version = "0.1.496.13"
+boop.version = "0.1.496.14"
 
 boop.defaults = {
   enabled = false,
@@ -85,7 +85,7 @@ boop.gmcp = boop.gmcp or {}
 boop.triggers = boop.triggers or {}
 
 local BOOP_TRIGGER_FOLDER = "boop"
-local BOOP_LIFECYCLE_TRIGGER_FOLDER = "boop lifecycle"
+local BOOP_LIFECYCLE_TRIGGER_FOLDER = "boop_lifecycle"
 local ireSupportReconciler = false
 
 function boop.triggers.setIreSupportReconciler(handler)

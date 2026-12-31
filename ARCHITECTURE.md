@@ -113,13 +113,18 @@ The reviewed Phase-4 `0.1.495.1` working tree contains **23 modules** and **127 
 
 The Phase-5 `0.1.496.1` review working tree contains **25 modules** and **141 unique directions**: 133 executable/API and 42 owned-data, with 34 directions in both sets. It has **seven reciprocal pairs** and one non-trivial SCC of size **22**. The SCC members are Afflictions, Attacks, Combat, DB, Events, Gag, IH, Init, Locks, Rage, Render, Room, Runtime, Safety, Skills, Stats, Targets, Theme, UI, Util, Walk, and Wire; Bootstrap, Perf, and UI Registry are outside it. `boop_bootstrap` remains the sole composition root; there are zero unresolved direct references and zero duplicate exports. Phase 5 adds Room and Locks and closes exactly `runtime ↔ targets` and `events ↔ walk`, with no new reciprocal pair. The SCC growth is measured rather than ratcheted before Phase 8.
 
+The 106.2 combat recovery hotfix removes `wire → rage` because dispatch no
+longer spends Maul readiness. Retry planning now asks Combat to evaluate
+the ordinary gates, removing `events → safety`. That leaves 139 directions
+(131 executable, 42 owned-data, 34 shared) and six reciprocal pairs.
+
 Terminology used below:
 
-- **Directly reciprocal pair (`A ↔ B`)** — both `A → B` and `B → A` exist. There are currently **seven**.
+- **Directly reciprocal pair (`A ↔ B`)** — both `A → B` and `B → A` exist. There are currently **six**.
 - **Directed cycle** — any closed path of arbitrary length. The SCC implies a very large number; they are not enumerated.
 - **SCC** — the maximal set of mutually reachable modules. There is one non-trivial SCC, currently of size 22.
 
-### The seven directly reciprocal pairs
+### The six directly reciprocal pairs
 
 Pairs marked **(data)** exist only because of a shared-data reference and are invisible to an executable-only graph.
 
@@ -129,11 +134,10 @@ Pairs marked **(data)** exist only because of a shared-data reference and are in
 | `events ↔ combat` | Events calls `boop.combat.evaluateGates`, `tick`, and `prompt`; Combat calls the Events-owned `boop.maybeFlushPendingGold` and `boop.flushPendingGold` | Phase 8 Gold extraction/facade retirement |
 | `attacks ↔ events` | `boop_attacks` calls the top-level `boop.getWieldedItem` inventory adapter | Phase 8 |
 | `events ↔ runtime` | `boop_runtime` calls the top-level `boop.tick`, `boop.retryStandardDispatch`, `boop.onStandardLifecycleTerminal`, and `boop.tryVenomConfusionDiag` | Phase 8 |
-| `events ↔ safety` | `boop_safety` calls the top-level `boop.clearGoldQueueIntent` | Phase 8 |
 | `events ↔ ui` | `boop_ui` calls the top-level `boop.tick`, `boop.schedulePrequeue`, `boop.refreshPrequeuedStandard`, `boop.clearGoldQueueIntent`, and `boop.displaceGoldQueueIntent` | Phase 8 |
 | **`stats ↔ targets` (data)** | stats→targets: one read of `state.targeting.currentTargetId` (`boop_stats.lua:1501`). targets→stats: `onTargetSet` push (`:484`) plus two `formatMobXp` calls in list rendering (`:1597`, `:1643`) | Phase 8 |
 
-From the 0.1.493 baseline, Phase 3 closes three pairs and adds temporary `events ↔ combat`, yielding 21. Phase 4 closes twelve original pairs, Phase 5 closes `events ↔ walk` and `runtime ↔ targets`, and **Phase 8 closes the remaining six original pairs plus the temporary pair** — at which point the graph is acyclic. See `REFACTOR-ROADMAP.md`.
+From the 0.1.493 baseline, Phase 3 closes three pairs and adds temporary `events ↔ combat`, yielding 21. Phase 4 closes twelve original pairs, Phase 5 closes `events ↔ walk` and `runtime ↔ targets`, the combat recovery hotfix closes `events ↔ safety`, and Phase 8 targets the remaining five original pairs plus the temporary pair — at which point the graph is acyclic. See `REFACTOR-ROADMAP.md`.
 
 `boop_events` still contains **113 textual `boop.runtime*` references**. The remaining coupling is the staged Standard/Interrupt/Gold lifecycle seam, not Room or Locks ownership.
 
@@ -363,8 +367,8 @@ A further textual match at `boop_targets.lua:925` is an error-message string (`"
 ### Entry points
 
 - **Twenty-one anonymous event handlers** registered by `boop.events.register()`: `gmcp.Char.Afflictions.List`, `gmcp.Char.Items.{List,Add,Remove,Update}`, `gmcp.Room.Info`, `gmcp.IRE.Display.{ButtonActions,FixedFont,Ohmap}`, `gmcp.IRE.Target.{Set,Info}`, `gmcp.Char.Status`, `gmcp.Char.Vitals`, `gmcp.Char.Skills.{Groups,List,Info}`, `sysDataSendRequest`, `sysConnectionEvent`, `sysProtocolEnabled`, `demonwalker.arrived`, `demonwalker.finished`.
-- **One always-on prompt trigger** — `src/triggers/boop_lifecycle/Prompt.lua`, a native Mudlet `prompt` pattern calling `boop.onPrompt()`. Its folder is the only trigger folder active when boop is disabled.
-- **512 gameplay triggers** in the `boop` folder, enabled and disabled wholesale by `boop.triggers.setEnabled()`.
+- **One always-on prompt trigger** — `src/triggers/boop_lifecycle/Prompt.lua`, a native Mudlet `prompt` pattern calling `boop.onPrompt()`. The same always-active `boop_lifecycle` folder contains six passive Hound and Hyena Maul observers. They update readiness through Rage and never initiate combat.
+- **506 gameplay triggers** in the `boop` folder, enabled and disabled wholesale by `boop.triggers.setEnabled()`.
 
 ### GMCP reconnect
 
@@ -401,6 +405,13 @@ prompt trigger ──→ boop.onPrompt() ───┘        │
 `boop.tick` is intentionally **not** a direct forwarder in Phase 3. Events first checks and may claim a pending room application, preserving current recursive/re-entrant Room/Targeting/Gold/Walk behavior; only then does it call `boop.combat.tick`. Runtime permanently owns `boop.runtime.context()`, which Combat consumes. The same projection remains available directly to UI and to bare `boop.attacks.choose()`; no Combat context copy exists.
 
 `applyEffects` moved intact. Its two Gold calls — `boop.maybeFlushPendingGold` during gate evaluation and `boop.flushPendingGold` during effect application — are the exact Combat → Events half of the approved temporary `events ↔ combat` pair. Phase 8 Gold extraction removes them and retires the Events facade.
+
+Runtime keeps early recovery on the specific denial candidate until prompt
+attribution. A confirmed cure releases the hold on a ready prompt even if
+the retry was spent. After eight seconds a ready prompt can retire a hold
+with missing evidence and return to normal planning. Events rechecks the
+original target, room authority and Combat gates before issuing a retry
+with current modifiers.
 
 ### Prequeue flow
 
@@ -451,12 +462,12 @@ Aliases call `boop.ui.*` functions. Registry declares config schema, modes, pres
 |---|---|---|
 | `Gag/` | 277 | 503 |
 | `Shield/` | 116 | 214 |
-| `Rage/` | 102 | 126 |
+| `Rage/` | 96 | 120 |
 | `Core/` | 5 | 18 |
 | `Gold/` | 5 | 16 |
 | `Diag/` | 5 | 5 |
 | `IH/` | 2 | 2 |
-| `boop_lifecycle/` | 1 | 1 |
+| `boop_lifecycle/` | 7 | 7 |
 | **Total** | **513** | **885** |
 
 All 885 patterns are active simultaneously whenever hunting is enabled.

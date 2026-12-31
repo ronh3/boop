@@ -332,6 +332,7 @@ end
 
 function boop.runtime.beginConnectionLifecycle(source)
   local lifecycle = lifecycleState()
+  boop.runtime.ensureState().queue.standardRecovery = false
   lifecycle.connectionGeneration = lifecycle.connectionGeneration + 1
   lifecycle.promptSeen = false
   lifecycle.ireSeen = false
@@ -435,6 +436,7 @@ local function trace(message)
 end
 
 local STANDARD_GRACE_SECONDS = 0.35
+local STANDARD_RECOVERY_SECONDS = 8
 local PACK_QUARANTINE_GRACE_SECONDS = 0.35
 local OUTBOUND_HISTORY_LIMIT = 64
 local OUTBOUND_EXPECTATION_LIMIT = 16
@@ -835,8 +837,7 @@ function boop.runtime.standardMutationBarrier()
 end
 
 function boop.runtime.standardRecoveryPending()
-  local recovery = standardQueueState().standardRecovery
-  return type(recovery) == "table" and not recovery.retried
+  return type(standardQueueState().standardRecovery) == "table"
 end
 
 function boop.runtime.standardSnapshot()
@@ -1260,13 +1261,16 @@ local function terminalizeStandard(operation, status, reason)
   clearStandardExpectations(current)
 
   if current.status == "denied"
+      and not current.quarantined
       and tostring(current.obstacle or "") ~= ""
       and current.obstacle ~= "target_absent" then
+    local recoveredAt = current.resultCandidate.recoveredAt
     queue.standardRecovery = {
       generation = current.generation,
       obstacle = current.obstacle,
-      recovered = false,
-      retried = false,
+      recovered = recoveredAt ~= nil,
+      recoveredAt = recoveredAt,
+      expiresAt = current.terminalAt + STANDARD_RECOVERY_SECONDS,
       retryBudget = current.retryBudget,
       operation = deepCopy(current),
     }
@@ -1441,6 +1445,24 @@ local function startStandardGrace(operation)
   return true
 end
 
+-- Detach before re-entering combat. Even a spent retry must release its hold.
+-- Expiration only permits the ordinary prompt tick to make a fresh decision.
+local function reconcileStandardRecovery(ready)
+  local queue = standardQueueState()
+  local recovery = queue.standardRecovery
+  if ready ~= true or type(recovery) ~= "table" then return false end
+  local expired = standardClock() >= (tonumber(recovery.expiresAt) or 0)
+  if not recovery.recovered and not expired then return false end
+  queue.standardRecovery = false
+  trace(string.format("standard recovery %s | generation=%s | obstacle=%s | budget=%s",
+    expired and "expired" or "confirmed", tostring(recovery.generation),
+    tostring(recovery.obstacle), tostring(recovery.retryBudget)))
+  if not expired then
+    retryStandard(recovery.operation, "matching obstacle recovery")
+  end
+  return true
+end
+
 function boop.runtime.reconcileStandardPrompt(ready)
   local operation = activeStandard()
   if operation then
@@ -1465,11 +1487,13 @@ function boop.runtime.reconcileStandardPrompt(ready)
         )
       end
       operation.obstacle = tostring(candidate.obstacle or "denied")
-      return terminalizeStandard(
+      local denied = terminalizeStandard(
         operation,
         "denied",
         candidate.line ~= "" and candidate.line or operation.obstacle
       )
+      reconcileStandardRecovery(ready)
+      return denied
     end
     if type(candidate) == "table" then
       operation.lastAmbiguousCandidate = deepCopy(candidate)
@@ -1496,24 +1520,25 @@ function boop.runtime.reconcileStandardPrompt(ready)
     return deepCopy(operation)
   end
 
-  local recovery = standardQueueState().standardRecovery
-  if ready == true
-      and type(recovery) == "table"
-      and recovery.recovered
-      and not recovery.retried
-      and tonumber(recovery.retryBudget or 0) > 0 then
-    recovery.retried = true
-    retryStandard(recovery.operation, "matching obstacle recovery")
-    return true
-  end
-  return false
+  return reconcileStandardRecovery(ready)
 end
 
 function boop.runtime.noteStandardRecovery(obstacle)
-  local recovery = standardQueueState().standardRecovery
   local key = tostring(obstacle or "")
+  -- Keep early evidence on the candidate itself so a replacement, ambiguous
+  -- result or stale generation cannot pass the cure on to another denial.
+  local operation = activeStandard()
+  if operation then
+    local candidate = operation.candidate
+    if key == "" or not candidate or candidate.kind ~= "denial"
+        or candidate.obstacle ~= key then
+      return false
+    end
+    candidate.recoveredAt = standardClock()
+    return true
+  end
+  local recovery = standardQueueState().standardRecovery
   if type(recovery) ~= "table"
-      or recovery.retried
       or key == ""
       or tostring(recovery.obstacle or "") ~= key then
     return false
@@ -2048,6 +2073,7 @@ end
 function boop.runtime.clearAttackIntent(reason, opts)
   opts = opts or {}
   local state = boop.runtime.ensureState()
+  state.queue.standardRecovery = false
   local reasonText = tostring(reason or "")
   local pendingStandard = activeStandard()
   local departureInvalidation = pendingStandard
