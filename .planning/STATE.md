@@ -6,7 +6,7 @@ active_phase: "106.2"
 active_phase_name: combat-recovery
 active_branch: phase/106.2-combat-recovery
 active_specification: .planning/phases/106.2-combat-recovery/106.2-CONTEXT.md
-status: hotfix_in_progress
+status: hotfix_implemented_awaiting_review
 independent_review: pending
 independent_review_target_sha: null
 human_arbitration: pending
@@ -31,8 +31,9 @@ See: `.planning/PROJECT.md`.
 Branch: `phase/106.2-combat-recovery`
 Specification: `.planning/phases/106.2-combat-recovery/106.2-CONTEXT.md`
 Main baseline: see canonical `main_baseline` in frontmatter.
-Status: Implementing recovery for interrupted attacks and companion Maul.
-Independent review and human decisions remain pending.
+Status: Combat recovery and passive Maul tracking implemented. See
+`106.2-VERIFICATION.md` for automated results. Independent review and
+human decisions remain pending.
 
 State writers follow `AGENTS.md`:
 
