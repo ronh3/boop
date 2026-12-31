@@ -14,8 +14,10 @@
   `phase-00.1-approved-062743fced54`. See `phases/00.1-agent-handoffs/`.
 - [ ] **Workflow Phase 106: Wire invariant** remains on
   `phase/106-refactor-wire-invariant` under its separate refactor scope.
-- [ ] **Workflow Phase 106.1: GMCP reconnect hotfix** is active on this branch.
-  See `phases/106.1-gmcp-reconnect/106.1-CONTEXT.md` and `STATE.md`.
+- [ ] **Workflow Phase 106.1: GMCP reconnect hotfix** has its own records under
+  `phases/106.1-gmcp-reconnect/`.
+- [ ] **Workflow Phase 106.2: Combat recovery hotfix** is active on this branch.
+  See `phases/106.2-combat-recovery/106.2-CONTEXT.md` and `STATE.md`.
 - **Hardening Phase N** means this document's milestone requirement sequence
   below. Its checkboxes and progress table preserve that sequence's history.
 - **Refactor Phase N** means `REFACTOR-ROADMAP.md`'s separate architecture

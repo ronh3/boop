@@ -2,19 +2,19 @@
 state_version: 2
 milestone: v1.0
 milestone_name: Pre-1.0 Hardening
-active_phase: "106.1"
-active_phase_name: gmcp-reconnect
-active_branch: phase/106.1-gmcp-reconnect
-active_specification: .planning/phases/106.1-gmcp-reconnect/106.1-CONTEXT.md
-status: hotfix_implemented_awaiting_review
+active_phase: "106.2"
+active_phase_name: combat-recovery
+active_branch: phase/106.2-combat-recovery
+active_specification: .planning/phases/106.2-combat-recovery/106.2-CONTEXT.md
+status: hotfix_in_progress
 independent_review: pending
 independent_review_target_sha: null
 human_arbitration: pending
 live_mudlet_validation: pending_human_determination
 phase_closure: pending_human_authorization
 merge_authorization: pending_external_exact_sha_authorization
-main_baseline: 8bd8ebcf04f17f558dadbfcda983b5cfef2911bb
-last_updated: "2026-12-26"
+main_baseline: cf857ad5c66f8c7ddac7b3f3074e07047f53dedb
+last_updated: "2026-12-30"
 ---
 
 # Project State
@@ -24,15 +24,15 @@ last_updated: "2026-12-26"
 See: `.planning/PROJECT.md`.
 
 **Core value:** boop must make Achaea hunting safer, clearer, and less noisy without taking control away from the operator.
-**Current focus:** Phase 106.1 — GMCP reconnect hotfix
+**Current focus:** Phase 106.2 — Combat recovery hotfix
 
 ## Current Position
 
-Branch: `phase/106.1-gmcp-reconnect`
-Specification: `.planning/phases/106.1-gmcp-reconnect/106.1-CONTEXT.md`
+Branch: `phase/106.2-combat-recovery`
+Specification: `.planning/phases/106.2-combat-recovery/106.2-CONTEXT.md`
 Main baseline: see canonical `main_baseline` in frontmatter.
-Status: GMCP reconnect correction implemented. See `106.1-VERIFICATION.md`
-for automated results. Independent review and human decisions remain pending.
+Status: Implementing recovery for interrupted attacks and companion Maul.
+Independent review and human decisions remain pending.
 
 State writers follow `AGENTS.md`:
 
@@ -51,8 +51,9 @@ remains on its own branch with its Wire refactor scope unchanged.
 
 ## Session Continuity
 
-The human designated the conversation as the handoff for this hotfix.
-Use the Phase 106.1 context and its verification, review and UAT records.
+The human requested the separate combat recovery fixes in conversation.
+The fetched main includes the Phase 106.1 tree. Prior gates are unchanged.
+Use the Phase 106.2 context and its verification, review and UAT records.
 Neither mailbox was reassigned. No refactor work is active on this branch.
 
 ## Historical Planning Record
